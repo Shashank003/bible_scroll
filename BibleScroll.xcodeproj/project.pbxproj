@@ -11,6 +11,9 @@
 		84C2920030B653FE00983503 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 84C291FF30B653FE00983503 /* SwiftUI.framework */; };
 		84C2921130B6540100983503 /* StillwordWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 84C291FB30B653FD00983503 /* StillwordWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A00000000000000000000015 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000014 /* RevenueCat */; };
+		B10000000000000000000011 /* BibleScroll/DailyVerse.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* BibleScroll/DailyVerse.swift */; };
+		B10000000000000000000012 /* BibleScroll/Verse.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* BibleScroll/Verse.swift */; };
+		B10000000000000000000013 /* BibleScroll/kjv.json in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* BibleScroll/kjv.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -46,6 +49,9 @@
 		A00000000000000000000010 /* Config/Gemini.local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Gemini.local.xcconfig; sourceTree = "<group>"; };
 		A00000000000000000000011 /* Config/Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Release.xcconfig; sourceTree = "<group>"; };
 		A00000000000000000000012 /* Config/RevenueCat.local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/RevenueCat.local.xcconfig; sourceTree = "<group>"; };
+		B10000000000000000000001 /* BibleScroll/DailyVerse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleScroll/DailyVerse.swift; sourceTree = SOURCE_ROOT; };
+		B10000000000000000000002 /* BibleScroll/Verse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleScroll/Verse.swift; sourceTree = SOURCE_ROOT; };
+		B10000000000000000000003 /* BibleScroll/kjv.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BibleScroll/kjv.json; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -96,6 +102,7 @@
 		A00000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
+				B10000000000000000000020 /* Widget shared files */,
 				A00000000000000000000003 /* BibleScroll */,
 				84C2920130B653FE00983503 /* StillwordWidgets */,
 				84C291FC30B653FE00983503 /* Frameworks */,
@@ -114,6 +121,16 @@
 				84C291FB30B653FD00983503 /* StillwordWidgetsExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000020 /* Widget shared files */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000001 /* BibleScroll/DailyVerse.swift */,
+				B10000000000000000000002 /* BibleScroll/Verse.swift */,
+				B10000000000000000000003 /* BibleScroll/kjv.json */,
+			);
+			name = "Widget shared files";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -215,6 +232,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B10000000000000000000013 /* BibleScroll/kjv.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -232,6 +250,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B10000000000000000000011 /* BibleScroll/DailyVerse.swift in Sources */,
+				B10000000000000000000012 /* BibleScroll/Verse.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -289,7 +309,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = PJBH5QPZJJ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -319,11 +339,11 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.coderustlers.scrollbible.StillwordWidgets;
+				PRODUCT_BUNDLE_IDENTIFIER = com.coderustlers.scrollbible.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -372,7 +392,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = PJBH5QPZJJ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -397,10 +417,10 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.coderustlers.scrollbible.StillwordWidgets;
+				PRODUCT_BUNDLE_IDENTIFIER = com.coderustlers.scrollbible.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -443,7 +463,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = PJBH5QPZJJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Bible Scroll";
@@ -452,7 +472,7 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.coderustlers.scrollbible;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -466,7 +486,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = PJBH5QPZJJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Bible Scroll";
@@ -475,7 +495,7 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.coderustlers.scrollbible;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

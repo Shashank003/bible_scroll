@@ -32,6 +32,7 @@ struct GeneralSettingsView: View {
                 Text("Applies to Bible verses and daily reading. Other text follows your iPhone’s text-size settings.")
             }
             Section {
+                NavigationLink("Bible verse widget") { WidgetInstructionsView() }
                 NavigationLink("Notification settings") { NotificationSettingsView() }
             }
         }
@@ -47,18 +48,24 @@ private struct WidgetInstructionsView: View {
             Section {
                 Label("Bible verse widget", systemImage: "rectangle.on.rectangle")
                     .font(.headline).foregroundStyle(AppStyle.bronze)
-                Text("Stillword’s widget is not available in this version. Once widget support is added, you can use these steps to put a verse on your Home Screen or Lock Screen.")
+                Text("Keep a little Scripture close with Verse of the Day on your Home Screen or Lock Screen. The widget uses KJV and works offline. Tap it to open the passage in Stillword.")
             }
             Section("Home Screen") {
                 Text("1. Touch and hold an empty area of your Home Screen.")
                 Text("2. Tap Edit, then Add Widget (or the + button on earlier iOS versions).")
-                Text("3. Search for Stillword, choose a size, and tap Add Widget.")
+                Text("3. Search for Stillword, select Verse of the Day, choose a size, and tap Add Widget. Choose medium for a wide widget or large for more verse text.")
                 Text("4. Position the widget and tap Done.")
             }
             Section("Lock Screen") {
                 Text("1. Touch and hold your Lock Screen, then tap Customize.")
                 Text("2. Select Lock Screen and tap the widget area below the clock.")
-                Text("3. Choose Stillword and a supported widget, then tap Done.")
+                Text("3. Choose Stillword and add the rectangular Verse of the Day widget.")
+                Text("4. Close the widget picker and tap Done.")
+            }
+            Section("Good to know") {
+                Text("Widgets are added manually through your iPhone. Stillword cannot place them on your screen automatically.")
+                Text("The daily verse follows your local date. iOS manages widget updates, so changes may not appear exactly at midnight.")
+                Text("If Stillword isn’t listed, open the app once after installing the latest version, then try the widget picker again. Make space by removing another widget if needed.")
             }
             Section {
                 Link("Apple’s widget instructions", destination: URL(string: "https://support.apple.com/en-us/118610")!)
@@ -78,7 +85,6 @@ private struct NotificationSettingsView: View {
     @State private var status: UNAuthorizationStatus = .notDetermined
     @State private var updating = false
     @State private var errorMessage: String?
-    private let identifier = "stillword.daily-reading"
 
     private var reminderTime: Binding<Date> {
         Binding(get: {
@@ -131,29 +137,15 @@ private struct NotificationSettingsView: View {
         updating = true
         defer { updating = false }
         errorMessage = nil
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [identifier])
-        center.removeDeliveredNotifications(withIdentifiers: [identifier])
         do {
-            status = await center.notificationSettings().authorizationStatus
-            if enabled && requestPermission && status == .notDetermined {
-                _ = try await center.requestAuthorization(options: [.alert, .sound])
-                status = await center.notificationSettings().authorizationStatus
-            }
-            guard enabled else { return }
-            guard status == .authorized || status == .provisional || status == .ephemeral else {
+            let scheduled = try await DailyReminder.configure(enabled: enabled, hour: hour, minute: minute,
+                                                             requestPermission: requestPermission)
+            status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+            if enabled && !scheduled {
                 enabled = false
                 if status == .denied { errorMessage = "Allow notifications in iPhone Settings to enable your reminder." }
-                return
             }
-            let content = UNMutableNotificationContent()
-            content.title = "A moment in the Word"
-            content.body = "Take a quiet moment for Scripture. Your daily reading is waiting in Stillword."
-            content.sound = .default
-            let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: hour, minute: minute), repeats: true)
-            try await center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: trigger))
         } catch {
-            enabled = false
             errorMessage = "Your reminder couldn’t be saved. Please try again."
         }
     }

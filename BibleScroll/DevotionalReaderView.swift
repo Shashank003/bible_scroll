@@ -19,9 +19,7 @@ struct DevotionalReaderView: View {
                 if finished {
                     completion
                 } else {
-                    VersePager(count: pages.count, index: $page, revision: bible.translationID) { index in
-                        DevotionalPage(step: pages[index], artwork: devotional.artwork)
-                    }
+                    devotionalPager(pages: pages)
                     .clipped()
                     footer(pages: pages)
                 }
@@ -48,11 +46,36 @@ struct DevotionalReaderView: View {
                 restored = true
             }
             .onChange(of: page) { _, index in
+                guard pages.indices.contains(index) else { return }
                 store.savePosition(pages[index].id, devotional: devotional, translation: bible.translationID)
             }
             .sensoryFeedback(.success, trigger: finished)
         }
         .tint(AppStyle.bronze)
+    }
+
+    private func devotionalPager(pages: [DevotionalReadingStep]) -> some View {
+        GeometryReader { area in
+            ScrollView(.vertical) {
+                LazyVStack(spacing: 0) {
+                    ForEach(pages.indices, id: \.self) { index in
+                        DevotionalPage(step: pages[index], artwork: devotional.artwork)
+                            .frame(width: area.size.width, height: area.size.height)
+                            .id(index)
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .scrollIndicators(.hidden)
+            .scrollTargetBehavior(.paging)
+            .scrollPosition(id: Binding<Int?>(get: {
+                pages.indices.contains(page) ? page : nil
+            }, set: { index in
+                guard let index, pages.indices.contains(index) else { return }
+                page = index
+            }))
+            .clipped()
+        }
     }
 
     private func footer(pages: [DevotionalReadingStep]) -> some View {
@@ -62,7 +85,7 @@ struct DevotionalReaderView: View {
                 Button { page = max(0, page - 1) } label: {
                     Image(systemName: "arrow.left").frame(width: 44, height: 48)
                 }
-                .disabled(page == 0)
+                .disabled(page <= 0)
                 .accessibilityLabel("Previous page")
                 if page == pages.count - 1 {
                     Button {

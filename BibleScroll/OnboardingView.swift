@@ -7,8 +7,10 @@ struct OnboardingView: View {
 
     var body: some View {
         Group {
-            if step == 5 {
-                PaywallView(back: { navigate(to: 4) }, finish: finish)
+            if step == 6 {
+                PaywallView(back: { navigate(to: 5) }, finish: finish)
+            } else if step == 5 {
+                ReminderIntroduction(back: { navigate(to: 4) }, next: { navigate(to: 6) })
             } else if step == 4 {
                 VerseStudyIntroduction(back: { navigate(to: 3) }, next: { navigate(to: 5) })
             } else if step == 3 {

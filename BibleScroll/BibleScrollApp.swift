@@ -14,6 +14,7 @@ private struct AppEntryView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("onboarding.reconnect.completed") private var completed = false
     @State private var launching = true
+    @State private var widgetVerseID: String?
     @AppStorage("app.theme") private var theme = "system"
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -23,7 +24,7 @@ private struct AppEntryView: View {
                 AppLoadingView()
             } else if completed {
                 if subscriptions.grantsAccess {
-                    AppTabs()
+                    AppTabs(widgetVerseID: $widgetVerseID)
                 } else {
                     PaywallView(back: { completed = false }, finish: { completed = true })
                 }
@@ -32,6 +33,18 @@ private struct AppEntryView: View {
             }
         }
         .environmentObject(subscriptions)
+        .onOpenURL { url in
+            guard url.scheme?.lowercased() == "stillword", url.host?.lowercased() == "verse",
+                  url.user == nil, url.password == nil, url.port == nil,
+                  url.query == nil, url.fragment == nil else { return }
+            let components = url.pathComponents.filter { $0 != "/" }
+            guard components.count == 1,
+                  components[0].range(of: "^[A-Z0-9]{3}\\.[1-9][0-9]{0,2}\\.[1-9][0-9]{0,2}$",
+                                      options: .regularExpression) != nil else { return }
+            // Retain the destination while loading, onboarding, or subscribing.
+            // AppTabs verifies it against the loaded Bible before navigating.
+            widgetVerseID = components[0]
+        }
         .preferredColorScheme(theme == "light" ? .light : theme == "dark" ? .dark : nil)
         .task { await subscriptions.load() }
         .onChange(of: scenePhase) { _, phase in
