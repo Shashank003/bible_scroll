@@ -1,6 +1,6 @@
 # Code Rustlers website
 
-A standalone Stillword app landing page by Code Rustlers. No installation, build step, backend, analytics, or cookies. App source code and server secrets are not part of this site.
+A standalone Code Rustlers app-studio website with a dedicated Stillword product page. No installation, build step, backend, analytics, or cookies. App source code and server secrets are not part of this site.
 
 ## Preview
 
@@ -8,11 +8,12 @@ From this folder, run `python3 -m http.server 8000`, then visit http://localhost
 
 ## Structure
 
-- `index.html`: Stillword product landing page.
+- `index.html`: Code Rustlers studio homepage.
+- `assets/studio.css`: studio homepage styling.
 - `app.css`: product landing-page design.
 - `styles.css`: responsive shared design.
 - `site.js`: current copyright year.
-- `apps/stillword/index.html`: app resource hub and FAQs.
+- `apps/stillword/index.html`: complete Stillword landing page, downloads, support, legal resources, and FAQs.
 - `assets/`: the studio mark and copied app artwork.
 
 ## Railway
@@ -31,8 +32,8 @@ Set `APP_STORE_URL` in `site.js` to the verified HTTPS apps.apple.com link. Leav
 
 ## Public pages
 
-- `/`: Stillword product landing page.
-- `/apps/stillword/`: Stillword resources, support email, and Apple refund help.
+- `/`: Code Rustlers studio.
+- `/apps/stillword/`: Stillword product page, App Store download, support, and legal resources.
 - `/apps/stillword/terms/`: terms of service.
 - `/apps/stillword/privacy/`: privacy policy.
 
