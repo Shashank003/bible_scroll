@@ -3,6 +3,7 @@
 !nginx.conf.template
 !index.html
 !styles.css
+!app.css
 !site.js
 !robots.txt
 !sitemap.xml
