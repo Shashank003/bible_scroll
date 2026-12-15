@@ -22,7 +22,7 @@ final class StillmodeStore: ObservableObject {
         StillmodeState.reconcile()
     }
 
-    func authorize() async {
+    func authorize(reportErrors: Bool = true) async {
         guard !busy else { return }
         message = nil
         refresh()
@@ -32,10 +32,14 @@ final class StillmodeStore: ObservableObject {
         do {
             try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
             refresh()
-            if !authorized { message = "Screen Time access wasn’t granted. You can try again when you’re ready." }
         } catch {
             refresh()
-            guard !authorized else { return }
+            // Declining or canceling permission is a normal user choice,
+            // including when permission is requested from the Stillmode tab.
+            if let failure = error as? FamilyControlsError, failure == .authorizationCanceled {
+                return
+            }
+            guard !authorized, reportErrors else { return }
             message = authorizationMessage(for: error)
         }
     }
@@ -45,7 +49,7 @@ final class StillmodeStore: ObservableObject {
         if let failure = error as? FamilyControlsError {
             switch failure {
             case .authorizationCanceled:
-                explanation = "Screen Time permission was canceled. Tap Connect Screen Time and allow access, or choose Not now."
+                explanation = "Screen Time access wasn’t enabled. You can connect it later from Stillmode."
             case .invalidAccountType:
                 explanation = "Apple requires a valid iCloud account on this iPhone. Check your Apple Account in Settings, then try again."
             case .authenticationMethodUnavailable:

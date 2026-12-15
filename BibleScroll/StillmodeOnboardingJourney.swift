@@ -104,7 +104,6 @@ struct ScreenTimeConnectionIntroduction: View {
     let next: () -> Void
     @ObservedObject private var mode = StillmodeStore.shared
     @Environment(\.scenePhase) private var phase
-    @State private var error: String?
     var body: some View {
         JourneyPage(back: { if !mode.busy { back() } }, next: connect,
                     buttonTitle: mode.busy ? "Connecting…" : mode.authorized ? "Continue" : "Connect Screen Time") {
@@ -129,11 +128,7 @@ struct ScreenTimeConnectionIntroduction: View {
                 Label("Screen Time connected", systemImage: "checkmark.circle.fill")
                     .font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(.green)
             }
-            if let error {
-                Text(error).font(.system(.footnote, design: .rounded)).foregroundStyle(.red)
-                    .multilineTextAlignment(.center)
-            }
-            Text("You’ll choose your apps and enable blocking in the Stillmode tab. Connecting here doesn’t turn on blocking.")
+            Text("Screen Time is optional. You can continue without access and connect later in the Stillmode tab. Connecting here doesn’t turn on blocking.")
                 .font(.system(.footnote, design: .rounded)).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             Button("Not now", action: next)
@@ -146,14 +141,12 @@ struct ScreenTimeConnectionIntroduction: View {
     private func connect() {
         guard !mode.busy else { return }
         if mode.authorized { next(); return }
-        error = nil
         Task {
-            await mode.authorize()
-            if mode.authorized { next() }
-            else {
-                error = mode.message ?? "Screen Time permission wasn’t granted. Try again or choose Not now."
-                mode.message = nil
-            }
+            // Authorization is optional during onboarding. Both approval and
+            // refusal (or an unavailable system prompt) continue the same flow.
+            // Feature-level setup can still explain errors when explicitly used.
+            await mode.authorize(reportErrors: false)
+            next()
         }
     }
 }
