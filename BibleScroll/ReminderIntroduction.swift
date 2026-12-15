@@ -38,31 +38,31 @@ struct ReminderIntroduction: View {
                             .overlay(Circle().stroke(AppStyle.border, lineWidth: 1))
                             .shadow(color: AppStyle.shadow, radius: 20, y: 10)
                         Image(systemName: "bell.badge")
-                            .font(.system(size: 44, weight: .light)).foregroundStyle(AppStyle.bronze)
+                            .font(.system(size: 44, weight: .light, design: .rounded)).foregroundStyle(AppStyle.bronze)
                     }
                     .accessibilityHidden(true)
                     VStack(spacing: 14) {
                         Text("A little Scripture,\nevery day.")
-                            .font(.system(.largeTitle, design: .serif))
+                            .modifier(IntroductionHeadline())
                         Text("Choose a quiet moment. We’ll send you a gentle reminder.")
-                            .font(.body).foregroundStyle(.secondary).lineSpacing(4)
+                            .font(.system(.body, design: .rounded)).foregroundStyle(.secondary).lineSpacing(4)
                     }
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     VStack(spacing: 14) {
                         Text("YOUR DAILY MOMENT")
-                            .font(.caption.weight(.medium)).tracking(1.5).foregroundStyle(AppStyle.bronze)
+                            .font(.system(.caption, design: .rounded).weight(.medium)).tracking(1.5).foregroundStyle(AppStyle.bronze)
                         DatePicker("Reminder time", selection: reminderTime, displayedComponents: .hourAndMinute)
                             .datePickerStyle(.wheel).labelsHidden()
                             .frame(maxWidth: 300)
                             .disabled(saving)
                         Text("You can change this anytime in Settings.")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.system(.caption, design: .rounded)).foregroundStyle(.secondary)
                     }
                     .padding(20).frame(maxWidth: .infinity)
                     .background(AppStyle.paper, in: RoundedRectangle(cornerRadius: 26))
                     .overlay(RoundedRectangle(cornerRadius: 26).stroke(AppStyle.border, lineWidth: 1))
                     if let errorMessage {
-                        Text(errorMessage).font(.callout).foregroundStyle(.red)
+                        Text(errorMessage).font(.system(.callout, design: .rounded)).foregroundStyle(.red)
                             .multilineTextAlignment(.center)
                     }
                 }
@@ -78,13 +78,11 @@ struct ReminderIntroduction: View {
                         if saving { ProgressView().tint(.white) }
                         Text("Enable daily reminder")
                     }
-                    .font(.body.weight(.semibold)).foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 58)
-                    .background(AppStyle.button, in: Capsule())
                 }
+                .buttonStyle(IntroductionButtonStyle())
                 .disabled(saving)
                 Button("Not now", action: next)
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.system(.subheadline, design: .rounded)).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .disabled(saving)
             }

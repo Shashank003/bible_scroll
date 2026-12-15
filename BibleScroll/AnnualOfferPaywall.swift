@@ -10,7 +10,7 @@ struct AnnualOfferPaywall: View {
     let restore: () -> Void
     let terms: () -> Void
     let privacy: () -> Void
-    @ScaledMetric(relativeTo: .title2) private var headingSize = 25.0
+    @ScaledMetric(relativeTo: .largeTitle) private var headingSize = 32.0
     @ScaledMetric(relativeTo: .largeTitle) private var priceSize = 34.0
 
     var body: some View {
@@ -28,15 +28,15 @@ struct AnnualOfferPaywall: View {
                             .accessibilityHidden(true)
                         VStack(spacing: 10) {
                             Label("A special gift before you go", systemImage: "gift")
-                                .font(.caption.weight(.medium)).foregroundStyle(AppStyle.bronze)
+                                .font(.system(.caption, design: .rounded).weight(.medium)).foregroundStyle(AppStyle.bronze)
                                 .padding(.horizontal, 13).padding(.vertical, 8)
                                 .background(AppStyle.soft, in: Capsule())
                             Text("Make this your year in the Word.")
-                                .font(.system(size: headingSize, weight: .bold))
+                                .font(.system(size: headingSize, weight: .bold, design: .rounded))
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text("Your daily habit starts with one small yes.")
-                                .font(.subheadline).foregroundStyle(.secondary)
+                                .font(.system(.subheadline, design: .rounded)).foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center).lineSpacing(3)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -44,7 +44,7 @@ struct AnnualOfferPaywall: View {
                             annualCard(option)
                         } else {
                             Text("This offer isn’t available right now.")
-                                .font(.subheadline).foregroundStyle(.secondary)
+                                .font(.system(.subheadline, design: .rounded)).foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity).padding(24)
                                 .background(AppStyle.paper, in: RoundedRectangle(cornerRadius: 25))
                         }
@@ -69,7 +69,7 @@ struct AnnualOfferPaywall: View {
         HStack {
             Spacer()
             Button(action: close) {
-                Image(systemName: "xmark").font(.system(size: 18, weight: .regular))
+                Image(systemName: "xmark").font(.system(size: 18, weight: .regular, design: .rounded))
                     .frame(width: 44, height: 44)
                     .background(AppStyle.surface, in: Circle())
                     .overlay(Circle().stroke(AppStyle.border, lineWidth: 1))
@@ -88,11 +88,11 @@ struct AnnualOfferPaywall: View {
                     .tracking(1)
                 Spacer(minLength: 8)
                 Text("Special price")
-                    .font(.caption2.weight(.semibold))
+                    .font(.system(.caption2, design: .rounded).weight(.semibold))
                     .padding(.horizontal, 10).padding(.vertical, 6)
                     .background(.white.opacity(0.18), in: Capsule())
             }
-            .font(.caption.weight(.bold)).foregroundStyle(.white)
+            .font(.system(.caption, design: .rounded).weight(.bold)).foregroundStyle(.white)
             .padding(.horizontal, 18).padding(.vertical, 12)
             .background(AppStyle.button)
 
@@ -102,18 +102,18 @@ struct AnnualOfferPaywall: View {
                 .foregroundStyle(AppStyle.bronze)
             if discountPercent != nil, let regularPrice {
                 Text("\(regularPrice) / \(option.period)")
-                    .font(.subheadline).strikethrough().foregroundStyle(.secondary)
+                    .font(.system(.subheadline, design: .rounded)).strikethrough().foregroundStyle(.secondary)
             }
             (
                 Text(option.price).font(.system(size: priceSize, weight: .bold, design: .rounded)) +
-                Text(" / \(option.period)").font(.title3.weight(.semibold))
+                Text(" / \(option.period)").font(.system(.title3, design: .rounded).weight(.semibold))
             )
             .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             Text("Billed every \(option.period)")
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(.system(.subheadline, design: .rounded)).foregroundStyle(.secondary)
             if let discountPercent {
                 Label("\(discountPercent)% less than our standard annual plan", systemImage: "checkmark.seal.fill")
-                    .font(.caption.weight(.medium)).foregroundStyle(AppStyle.bronze)
+                    .font(.system(.caption, design: .rounded).weight(.medium)).foregroundStyle(AppStyle.bronze)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
@@ -136,19 +136,17 @@ struct AnnualOfferPaywall: View {
                     if busy { ProgressView().tint(.white) }
                     Text("Claim my special price")
                 }
-                    .font(.body.weight(.semibold)).foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .background(AppStyle.button, in: Capsule())
             }
+            .buttonStyle(IntroductionButtonStyle())
             .disabled(option == nil || busy).opacity(option == nil ? 0.45 : 1)
             Text(option?.billing ?? "")
-                .font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .font(.system(.caption2, design: .rounded)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 .lineSpacing(3).fixedSize(horizontal: false, vertical: true)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) { links }
                 VStack(spacing: 0) { links }
             }
-            .font(.caption2).foregroundStyle(.secondary)
+            .font(.system(.caption2, design: .rounded)).foregroundStyle(.secondary)
         }
         .padding(.horizontal, 24).padding(.bottom, 12)
     }

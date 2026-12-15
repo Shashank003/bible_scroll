@@ -10,7 +10,7 @@ struct PaywallView: View {
     @State private var selectedID: String?
     @State private var secondStep = false
     @State private var information: Information?
-    @ScaledMetric(relativeTo: .title2) private var headingSize = 26.0
+    @ScaledMetric(relativeTo: .largeTitle) private var headingSize = 32.0
 
     private var selected: SubscriptionOption? {
         subscriptions.options.first { $0.id == selectedID }
@@ -76,7 +76,7 @@ struct PaywallView: View {
             NavigationStack {
                 VStack(spacing: 16) {
                     Image(systemName: item == .restore ? "arrow.clockwise" : "doc.text")
-                        .font(.largeTitle).foregroundStyle(AppStyle.bronze)
+                        .modifier(IntroductionHeadline()).foregroundStyle(AppStyle.bronze)
                     Text((item == .restore || item == .purchase) ? "Purchases aren’t available right now. Please try again later." : "This page will be available before subscriptions launch.")
                         .multilineTextAlignment(.center).foregroundStyle(.secondary)
                 }
@@ -100,7 +100,7 @@ struct PaywallView: View {
                 .overlay(alignment: .topLeading) {
                     Button { secondStep = true } label: {
                         Image(systemName: "xmark")
-                            .font(.subheadline.weight(.medium)).frame(width: 44, height: 44)
+                            .font(.system(.subheadline, design: .rounded).weight(.medium)).frame(width: 44, height: 44)
                             .background(AppStyle.surface.opacity(0.85), in: Circle())
                     }
                     .accessibilityLabel("View annual rescue offer")
@@ -109,10 +109,10 @@ struct PaywallView: View {
                 }
             VStack(spacing: 10) {
                 Text("Make room for the Word.")
-                    .font(.system(size: headingSize, weight: .semibold, design: .serif))
+                    .font(.system(size: headingSize, weight: .bold, design: .rounded))
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 Text("Build a meaningful daily rhythm of Scripture and reflection.")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.system(.subheadline, design: .rounded)).foregroundStyle(.secondary)
                     .multilineTextAlignment(.center).lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -128,11 +128,11 @@ struct PaywallView: View {
 
     private func benefit(_ symbol: String, _ title: String) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: symbol).font(.system(size: 15, weight: .regular))
+            Image(systemName: symbol).font(.system(size: 15, weight: .regular, design: .rounded))
                 .foregroundStyle(AppStyle.bronze)
                 .frame(width: 28, height: 28)
                 .background(AppStyle.soft.opacity(0.8), in: Circle())
-            Text(title).font(.caption.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+            Text(title).font(.system(.caption, design: .rounded).weight(.medium)).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
@@ -144,7 +144,7 @@ struct PaywallView: View {
     private var offerSelection: some View {
         VStack(spacing: 10) {
             if subscriptions.loading {
-                ProgressView("Loading subscription options…").font(.caption).padding(16)
+                ProgressView("Loading subscription options…").font(.system(.caption, design: .rounded)).padding(16)
             }
             ForEach(subscriptions.options) { offer in
                 Button { selectedID = offer.id } label: { offerRow(offer) }
@@ -163,9 +163,9 @@ struct PaywallView: View {
             VStack(spacing: 8) {
                 if let message = subscriptions.message {
                     VStack(spacing: 4) {
-                        Text(message).font(.caption).foregroundStyle(.red).multilineTextAlignment(.center)
+                        Text(message).font(.system(.caption, design: .rounded)).foregroundStyle(.red).multilineTextAlignment(.center)
                         if subscriptions.options.isEmpty {
-                            Button("Try again") { Task { await subscriptions.load() } }.font(.caption.weight(.semibold)).frame(minHeight: 44)
+                            Button("Try again") { Task { await subscriptions.load() } }.font(.system(.caption, design: .rounded).weight(.semibold)).frame(minHeight: 44)
                         }
                     }
                 }
@@ -177,21 +177,19 @@ struct PaywallView: View {
                         if subscriptions.busy { ProgressView().tint(.white) }
                         Text(selected?.trial == nil ? "Continue" : "Start my free trial")
                     }
-                        .font(.body.weight(.semibold)).foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 56)
-                        .background(AppStyle.selected, in: Capsule())
                 }
+                .buttonStyle(IntroductionButtonStyle())
                 .padding(.top, 4)
                 .disabled(selected == nil || subscriptions.busy || subscriptions.loading)
                 .opacity(selected == nil ? 0.45 : 1)
                 Text("From every dollar we give back to the kingdom")
-                    .font(.system(.caption2, design: .serif).italic())
+                    .font(.system(.caption2, design: .rounded).italic())
                     .foregroundStyle(AppStyle.bronze)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 12).padding(.top, 2)
                 Text(selected?.billing ?? "")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(.system(.caption2, design: .rounded)).foregroundStyle(.secondary)
                     .multilineTextAlignment(.center).lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 3)
@@ -199,7 +197,7 @@ struct PaywallView: View {
                     HStack(spacing: 6) { legalLinks }
                     VStack(spacing: 0) { legalLinks }
                 }
-                .font(.caption2).foregroundStyle(.secondary)
+                .font(.system(.caption2, design: .rounded)).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 6)
         }
@@ -224,7 +222,7 @@ struct PaywallView: View {
                         .tracking(0.7)
                     Spacer(minLength: 0)
                 }
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 10, weight: .semibold, design: .rounded))
                 .foregroundStyle(AppStyle.bronze)
                 .padding(.horizontal, 14).padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -232,26 +230,26 @@ struct PaywallView: View {
             }
             HStack(spacing: 12) {
             Image(systemName: selected?.id == offer.id ? "checkmark.circle" : "circle")
-                .font(.system(size: 19, weight: .medium))
+                .font(.system(size: 19, weight: .medium, design: .rounded))
                 .foregroundStyle(selected?.id == offer.id ? AppStyle.bronze : AppStyle.bronze.opacity(0.3))
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 7) {
-                    Text(offer.title).font(.body.weight(.semibold))
+                    Text(offer.title).font(.system(.body, design: .rounded).weight(.semibold))
                     if let trial = offer.trial {
                         Label("\(trial) free", systemImage: "gift")
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.system(size: 10, weight: .semibold, design: .rounded))
                             .foregroundStyle(AppStyle.bronze)
                             .padding(.horizontal, 7).padding(.vertical, 4)
                             .background(AppStyle.bronze.opacity(0.09), in: Capsule())
                     }
                 }
                 Text(offer.trial == nil ? "Billed every \(offer.period)" : "Free trial, then billed every \(offer.period)")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(.system(.caption2, design: .rounded)).foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
             VStack(alignment: .trailing, spacing: 4) {
-                Text(offer.price).font(.body.weight(.semibold)).monospacedDigit().fixedSize(horizontal: true, vertical: false)
-                Text("per \(offer.period)").font(.caption2).foregroundStyle(.secondary)
+                Text(offer.price).font(.system(.body, design: .rounded).weight(.semibold)).monospacedDigit().fixedSize(horizontal: true, vertical: false)
+                Text("per \(offer.period)").font(.system(.caption2, design: .rounded)).foregroundStyle(.secondary)
             }
         }
             .padding(.horizontal, 14).padding(.vertical, 10).frame(minHeight: 68)
@@ -268,7 +266,7 @@ struct PaywallView: View {
         HStack(alignment: .top, spacing: 12) {
             trialStep("Today", detail: "\(option.trial ?? "") free", icon: "gift")
             Image(systemName: "arrow.right")
-                .font(.caption).foregroundStyle(AppStyle.bronze.opacity(0.5))
+                .font(.system(.caption, design: .rounded)).foregroundStyle(AppStyle.bronze.opacity(0.5))
                 .padding(.top, 8).accessibilityHidden(true)
             trialStep("After \(option.trial ?? "the trial")", detail: "\(option.price) / \(option.period)", icon: "calendar")
         }
@@ -281,11 +279,11 @@ struct PaywallView: View {
 
     private func trialStep(_ title: String, detail: String, icon: String) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: icon).font(.subheadline).foregroundStyle(AppStyle.bronze)
+            Image(systemName: icon).font(.system(.subheadline, design: .rounded)).foregroundStyle(AppStyle.bronze)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.caption.weight(.semibold)).foregroundStyle(AppStyle.ink)
-                Text(detail).font(.caption2).foregroundStyle(.secondary)
+                Text(title).font(.system(.caption, design: .rounded).weight(.semibold)).foregroundStyle(AppStyle.ink)
+                Text(detail).font(.system(.caption2, design: .rounded)).foregroundStyle(.secondary)
             }
             .fixedSize(horizontal: false, vertical: true)
         }

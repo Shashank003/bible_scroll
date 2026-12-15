@@ -2,7 +2,9 @@ import SwiftUI
 
 struct AppTabs: View {
     @Binding private var widgetVerseID: String?
+    @Binding private var openStillmode: Bool
     @State private var selectedTab = 0
+    @State private var visitedTabs: Set<Int> = [0]
     @State private var currentDate = Date()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var tabSelection
@@ -18,39 +20,43 @@ struct AppTabs: View {
     @StateObject private var devotionals = DevotionalStore()
     @StateObject private var plans = ReadingPlanStore()
 
-    init(widgetVerseID: Binding<String?> = .constant(nil)) {
+    init(widgetVerseID: Binding<String?> = .constant(nil), openStillmode: Binding<Bool> = .constant(false)) {
         _widgetVerseID = widgetVerseID
+        _openStillmode = openStillmode
     }
 
     var body: some View {
         Group {
             if let library {
-                TabView(selection: $selectedTab) {
-                    HomeView(library: library, openReader: { reference in
-                        requestedVerseID = reference
-                        selectedTab = 1
-                    }, openDailyReading: { selectedTab = 3 })
-                    .tabItem {
-                        Label { Text("Home") } icon: { Image(uiImage: CuteTabIcons.home) }
+                // The custom capsule below is the only tab bar. Keeping a native
+                // TabView underneath it can reveal a second bar on navigation changes.
+                ZStack {
+                    if visitedTabs.contains(0) || selectedTab == 0 {
+                        HomeView(library: library, openReader: { reference in
+                            requestedVerseID = reference
+                            selectedTab = 1
+                        }, openDailyReading: { selectedTab = 3 })
+                        .tabVisibility(selectedTab == 0)
                     }
-                    .tag(0)
-
-                    DiscoverView(library: library)
-                        .tabItem { Label("Discover", systemImage: "sparkles") }
-                        .tag(2)
-
-                    DailyReadingView(library: library)
-                        .tabItem { Label("Daily Reading", systemImage: "calendar") }
-                        .tag(3)
-
-                    BibleReaderView(library: library, requestedVerseID: $requestedVerseID)
-                        .id(library.translationID)
-                        .tabItem {
-                            Label { Text("The Bible") } icon: { Image(uiImage: CuteTabIcons.bible) }
-                        }
-                        .tag(1)
+                    if visitedTabs.contains(2) || selectedTab == 2 {
+                        DiscoverView(library: library)
+                            .tabVisibility(selectedTab == 2)
+                    }
+                    if visitedTabs.contains(3) || selectedTab == 3 {
+                        DailyReadingView(library: library)
+                            .tabVisibility(selectedTab == 3)
+                    }
+                    if visitedTabs.contains(4) || selectedTab == 4 {
+                        NavigationStack { StillmodeView() }
+                            .tabVisibility(selectedTab == 4)
+                    }
+                    if visitedTabs.contains(1) || selectedTab == 1 {
+                        BibleReaderView(library: library, requestedVerseID: $requestedVerseID)
+                            .id(library.translationID)
+                            .tabVisibility(selectedTab == 1)
+                    }
                 }
-                .toolbar(.hidden, for: .tabBar)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     compactTabBar
                 }
@@ -81,6 +87,9 @@ struct AppTabs: View {
             currentDate = .now
         }
         .tint(AppStyle.bronze)
+        .onAppear { routeStillmode() }
+        .onChange(of: selectedTab) { _, tab in visitedTabs.insert(tab) }
+        .onChange(of: openStillmode) { _, _ in routeStillmode() }
         .onChange(of: widgetVerseID) { _, _ in openWidgetVerse() }
         .task(id: translationID) {
             activity.recordOpen()
@@ -101,14 +110,15 @@ struct AppTabs: View {
             tabButton("Discover", icon: "sparkles", selectedIcon: "sparkles", tag: 2)
             tabButton("Daily Reading", icon: "sun.max", selectedIcon: "sun.max.fill", tag: 3,
                       pending: plans.hasPendingReading(on: currentDate))
+            tabButton("Stillmode", icon: "leaf", selectedIcon: "leaf.fill", tag: 4)
             tabButton("The Bible", icon: "book", selectedIcon: "book.fill", tag: 1)
         }
         .padding(5)
         .background(.ultraThinMaterial, in: Capsule())
         .overlay(Capsule().stroke(AppStyle.border, lineWidth: 1))
         .shadow(color: AppStyle.shadow, radius: 14, x: 0, y: 5)
-        .frame(maxWidth: 430)
-        .padding(.horizontal, 20)
+        .frame(maxWidth: 480)
+        .padding(.horizontal, 12)
         .padding(.top, 6).padding(.bottom, 5)
     }
 
@@ -158,5 +168,22 @@ struct AppTabs: View {
         guard library.indexByID[reference] != nil else { return }
         requestedVerseID = reference
         selectedTab = 1
+    }
+
+    private func routeStillmode() {
+        guard openStillmode else { return }
+        selectedTab = 4
+        openStillmode = false
+    }
+}
+
+private extension View {
+    /// Retain each visited screen’s position while excluding inactive screens
+    /// from touch handling and VoiceOver.
+    func tabVisibility(_ visible: Bool) -> some View {
+        self
+            .opacity(visible ? 1 : 0)
+            .allowsHitTesting(visible)
+            .accessibilityHidden(!visible)
     }
 }

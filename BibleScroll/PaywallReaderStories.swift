@@ -1,12 +1,12 @@
 import SwiftUI
 
-private struct ReaderReview: Identifiable, Decodable {
+struct ReaderReview: Identifiable, Decodable {
     let id: String
     let displayName: String
     let quote: String
     let isPublished: Bool
 
-    // Bundled content is editable without changing layout code. Replace lorem ipsum before release.
+    // Shared, published customer feedback used by onboarding and the paywall.
     static let published: [ReaderReview] = {
         guard let url = Bundle.main.url(forResource: "reader-reviews", withExtension: "json"),
               let data = try? Data(contentsOf: url),
@@ -26,26 +26,26 @@ struct PaywallReaderStories: View {
         if !ReaderReview.published.isEmpty {
             LazyVStack(alignment: .leading, spacing: 14) {
                 Text("What people are saying")
-                    .font(.system(.title2, design: .serif).weight(.semibold))
+                    .font(.system(.title2, design: .rounded).weight(.semibold))
                     .foregroundStyle(AppStyle.ink)
                     .padding(.bottom, 3)
 
                 ForEach(ReaderReview.published) { review in
                     VStack(alignment: .leading, spacing: 16) {
                         Text("“\(review.quote)”")
-                            .font(.system(.body, design: .serif))
+                            .font(.system(.body, design: .rounded))
                             .foregroundStyle(AppStyle.ink)
                             .lineSpacing(5)
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 10) {
                             Text(String(review.displayName.prefix(1)).uppercased())
-                                .font(.caption.weight(.semibold))
+                                .font(.system(.caption, design: .rounded).weight(.semibold))
                                 .foregroundStyle(AppStyle.bronze)
                                 .frame(width: 30, height: 30)
                                 .background(AppStyle.soft, in: Circle())
                                 .accessibilityHidden(true)
                             Text(review.displayName)
-                                .font(.subheadline.weight(.medium))
+                                .font(.system(.subheadline, design: .rounded).weight(.medium))
                                 .foregroundStyle(AppStyle.bronze)
                         }
                     }

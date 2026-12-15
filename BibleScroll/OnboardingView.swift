@@ -4,15 +4,30 @@ struct OnboardingView: View {
     let finish: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var step = 0
+    @State private var quizQuestion = 0
 
     var body: some View {
         Group {
-            if step == 6 {
-                PaywallView(back: { navigate(to: 5) }, finish: finish)
-            } else if step == 5 {
-                ReminderIntroduction(back: { navigate(to: 4) }, next: { navigate(to: 6) })
+            if step == 15 {
+                PaywallView(back: { navigate(to: 14) }, finish: finish)
+            } else if step == 14 {
+                ReaderReviewsIntroduction(back: { navigate(to: 13) }, next: { navigate(to: 15) })
+            } else if step == 13 {
+                OnboardingPledge(back: { navigate(to: 12) }, next: { navigate(to: 14) })
+            } else if step == 12 {
+                ScreenTimeConnectionIntroduction(back: { navigate(to: 11) }, next: { navigate(to: 13) })
+            } else if step == 11 {
+                ReadingTimeIntroduction(back: { navigate(to: 10) }, next: { navigate(to: 12) })
+            } else if step == 10 {
+                TimeForGodIntroduction(back: { navigate(to: 7) }, next: { navigate(to: 11) })
+            } else if step == 8 {
+                OnboardingPreferencesLoading(next: { navigate(to: 10) })
+            } else if step == 7 {
+                OnboardingQuiz(questionIndex: $quizQuestion, back: { navigate(to: 6) }, next: { navigate(to: 8) })
+            } else if step == 6 {
+                StillmodeIntroduction(back: { navigate(to: 4) }, next: { navigate(to: 7) })
             } else if step == 4 {
-                VerseStudyIntroduction(back: { navigate(to: 3) }, next: { navigate(to: 5) })
+                VerseStudyIntroduction(back: { navigate(to: 3) }, next: { navigate(to: 6) })
             } else if step == 3 {
                 ReadingPlanIntroduction(back: { navigate(to: 2) }, next: { navigate(to: 4) })
             } else if step == 2 {
@@ -47,9 +62,11 @@ private struct ReconnectIntroduction: View {
                         Circle().fill(.white.opacity(0.25)).frame(width: 5, height: 5)
                         Circle().fill(.white.opacity(0.25)).frame(width: 5, height: 5)
                         Circle().fill(.white.opacity(0.25)).frame(width: 5, height: 5)
+                        Circle().fill(.white.opacity(0.25)).frame(width: 5, height: 5)
+                        Circle().fill(.white.opacity(0.25)).frame(width: 5, height: 5)
                     }
                     .frame(maxWidth: .infinity).padding(.top, 14)
-                    .accessibilityLabel("Introduction, step 1 of 6")
+                    .accessibilityLabel("Getting started")
 
                     Image("OnboardingDistraction")
                         .resizable().scaledToFit()
@@ -68,7 +85,7 @@ private struct ReconnectIntroduction: View {
                             .font(.system(size: 10, weight: .semibold, design: .rounded))
                             .tracking(2.5).foregroundStyle(Color.white.opacity(0.55))
                         Text("Social media addiction pulls you away from God")
-                            .font(.system(.largeTitle, design: .serif).weight(.medium))
+                            .modifier(IntroductionHeadline())
                             .foregroundStyle(.white)
                             .lineSpacing(3)
                             .fixedSize(horizontal: false, vertical: true)
@@ -80,15 +97,8 @@ private struct ReconnectIntroduction: View {
             }
             .safeAreaInset(edge: .bottom) {
                 HStack {
-                    Spacer()
-                    Button(action: next) {
-                        Image(systemName: "arrow.right")
-                            .font(.system(size: 21, weight: .medium))
-                            .foregroundStyle(background)
-                            .frame(width: 60, height: 60)
-                            .background(.white, in: Circle())
-                    }
-                    .buttonStyle(.plain)
+                    Button("Continue", action: next)
+                    .buttonStyle(IntroductionButtonStyle())
                     .accessibilityLabel("Continue to Scripture introduction")
                 }
                 .padding(.horizontal, 28).padding(.top, 12).padding(.bottom, 18)

@@ -14,6 +14,12 @@
 		B10000000000000000000011 /* BibleScroll/DailyVerse.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* BibleScroll/DailyVerse.swift */; };
 		B10000000000000000000012 /* BibleScroll/Verse.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* BibleScroll/Verse.swift */; };
 		B10000000000000000000013 /* BibleScroll/kjv.json in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* BibleScroll/kjv.json */; };
+		C20000000000000000000070 /* StillmodeMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C20000000000000000000065 /* StillmodeMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C20000000000000000000071 /* BibleScroll/StillmodeState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000001 /* BibleScroll/StillmodeState.swift */; };
+		C2000000000000000000008E /* StillmodeShield.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C20000000000000000000083 /* StillmodeShield.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C2000000000000000000008F /* BibleScroll/StillmodeState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000001 /* BibleScroll/StillmodeState.swift */; };
+		C200000000000000000000AC /* StillmodeAction.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C200000000000000000000A1 /* StillmodeAction.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C200000000000000000000AD /* BibleScroll/StillmodeState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000001 /* BibleScroll/StillmodeState.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -23,6 +29,27 @@
 			proxyType = 1;
 			remoteGlobalIDString = 84C291FA30B653FD00983503;
 			remoteInfo = StillwordWidgetsExtension;
+		};
+		C2000000000000000000006E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A00000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C20000000000000000000064;
+			remoteInfo = StillmodeMonitor;
+		};
+		C2000000000000000000008C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A00000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C20000000000000000000082;
+			remoteInfo = StillmodeShield;
+		};
+		C200000000000000000000AA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A00000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C200000000000000000000A0;
+			remoteInfo = StillmodeAction;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -34,6 +61,9 @@
 			dstSubfolderSpec = 13;
 			files = (
 				84C2921130B6540100983503 /* StillwordWidgetsExtension.appex in Embed Foundation Extensions */,
+				C20000000000000000000070 /* StillmodeMonitor.appex in Embed Foundation Extensions */,
+				C2000000000000000000008E /* StillmodeShield.appex in Embed Foundation Extensions */,
+				C200000000000000000000AC /* StillmodeAction.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -41,6 +71,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		8493D7C030CFFFF500531E1A /* StillwordWidgetsExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = StillwordWidgetsExtension.entitlements; sourceTree = "<group>"; };
 		84C291FB30B653FD00983503 /* StillwordWidgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StillwordWidgetsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		84C291FD30B653FE00983503 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		84C291FF30B653FE00983503 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
@@ -52,6 +83,10 @@
 		B10000000000000000000001 /* BibleScroll/DailyVerse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleScroll/DailyVerse.swift; sourceTree = SOURCE_ROOT; };
 		B10000000000000000000002 /* BibleScroll/Verse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleScroll/Verse.swift; sourceTree = SOURCE_ROOT; };
 		B10000000000000000000003 /* BibleScroll/kjv.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BibleScroll/kjv.json; sourceTree = SOURCE_ROOT; };
+		C20000000000000000000001 /* BibleScroll/StillmodeState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleScroll/StillmodeState.swift; sourceTree = SOURCE_ROOT; };
+		C20000000000000000000065 /* StillmodeMonitor.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StillmodeMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C20000000000000000000083 /* StillmodeShield.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StillmodeShield.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C200000000000000000000A1 /* StillmodeAction.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StillmodeAction.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -62,11 +97,35 @@
 			);
 			target = 84C291FA30B653FD00983503 /* StillwordWidgetsExtension */;
 		};
+		C20000000000000000000067 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = C20000000000000000000064 /* StillmodeMonitor */;
+		};
+		C20000000000000000000085 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = C20000000000000000000082 /* StillmodeShield */;
+		};
+		C200000000000000000000A3 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = C200000000000000000000A0 /* StillmodeAction */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		84C2920130B653FE00983503 /* StillwordWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (84C2921230B6540100983503 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = StillwordWidgets; sourceTree = "<group>"; };
 		A00000000000000000000003 /* BibleScroll */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = BibleScroll; sourceTree = "<group>"; };
+		C20000000000000000000066 /* StillmodeMonitor */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (C20000000000000000000067 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = StillmodeMonitor; sourceTree = "<group>"; };
+		C20000000000000000000084 /* StillmodeShield */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (C20000000000000000000085 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = StillmodeShield; sourceTree = "<group>"; };
+		C200000000000000000000A2 /* StillmodeAction */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (C200000000000000000000A3 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = StillmodeAction; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -87,6 +146,27 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C20000000000000000000069 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C20000000000000000000087 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C200000000000000000000A5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -102,9 +182,14 @@
 		A00000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
+				8493D7C030CFFFF500531E1A /* StillwordWidgetsExtension.entitlements */,
+				C20000000000000000000002 /* Stillmode shared files */,
 				B10000000000000000000020 /* Widget shared files */,
 				A00000000000000000000003 /* BibleScroll */,
 				84C2920130B653FE00983503 /* StillwordWidgets */,
+				C20000000000000000000066 /* StillmodeMonitor */,
+				C20000000000000000000084 /* StillmodeShield */,
+				C200000000000000000000A2 /* StillmodeAction */,
 				84C291FC30B653FE00983503 /* Frameworks */,
 				A00000000000000000000004 /* Products */,
 				A00000000000000000000011 /* Config/Release.xcconfig */,
@@ -119,6 +204,9 @@
 			children = (
 				A00000000000000000000006 /* BibleScroll.app */,
 				84C291FB30B653FD00983503 /* StillwordWidgetsExtension.appex */,
+				C20000000000000000000065 /* StillmodeMonitor.appex */,
+				C20000000000000000000083 /* StillmodeShield.appex */,
+				C200000000000000000000A1 /* StillmodeAction.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -131,6 +219,14 @@
 				B10000000000000000000003 /* BibleScroll/kjv.json */,
 			);
 			name = "Widget shared files";
+			sourceTree = "<group>";
+		};
+		C20000000000000000000002 /* Stillmode shared files */ = {
+			isa = PBXGroup;
+			children = (
+				C20000000000000000000001 /* BibleScroll/StillmodeState.swift */,
+			);
+			name = "Stillmode shared files";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -171,6 +267,9 @@
 			);
 			dependencies = (
 				84C2921030B6540100983503 /* PBXTargetDependency */,
+				C2000000000000000000006F /* PBXTargetDependency */,
+				C2000000000000000000008D /* PBXTargetDependency */,
+				C200000000000000000000AB /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A00000000000000000000003 /* BibleScroll */,
@@ -182,6 +281,66 @@
 			productName = BibleScroll;
 			productReference = A00000000000000000000006 /* BibleScroll.app */;
 			productType = "com.apple.product-type.application";
+		};
+		C20000000000000000000064 /* StillmodeMonitor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C2000000000000000000006D /* Build configuration list for PBXNativeTarget "StillmodeMonitor" */;
+			buildPhases = (
+				C20000000000000000000068 /* Sources */,
+				C20000000000000000000069 /* Frameworks */,
+				C2000000000000000000006A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C20000000000000000000066 /* StillmodeMonitor */,
+			);
+			name = StillmodeMonitor;
+			productName = StillmodeMonitor;
+			productReference = C20000000000000000000065 /* StillmodeMonitor.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		C20000000000000000000082 /* StillmodeShield */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C2000000000000000000008B /* Build configuration list for PBXNativeTarget "StillmodeShield" */;
+			buildPhases = (
+				C20000000000000000000086 /* Sources */,
+				C20000000000000000000087 /* Frameworks */,
+				C20000000000000000000088 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C20000000000000000000084 /* StillmodeShield */,
+			);
+			name = StillmodeShield;
+			productName = StillmodeShield;
+			productReference = C20000000000000000000083 /* StillmodeShield.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		C200000000000000000000A0 /* StillmodeAction */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C200000000000000000000A9 /* Build configuration list for PBXNativeTarget "StillmodeAction" */;
+			buildPhases = (
+				C200000000000000000000A4 /* Sources */,
+				C200000000000000000000A5 /* Frameworks */,
+				C200000000000000000000A6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C200000000000000000000A2 /* StillmodeAction */,
+			);
+			name = StillmodeAction;
+			productName = StillmodeAction;
+			productReference = C200000000000000000000A1 /* StillmodeAction.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -223,6 +382,9 @@
 			targets = (
 				A00000000000000000000005 /* BibleScroll */,
 				84C291FA30B653FD00983503 /* StillwordWidgetsExtension */,
+				C20000000000000000000064 /* StillmodeMonitor */,
+				C20000000000000000000082 /* StillmodeShield */,
+				C200000000000000000000A0 /* StillmodeAction */,
 			);
 		};
 /* End PBXProject section */
@@ -237,6 +399,27 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A00000000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C2000000000000000000006A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C20000000000000000000088 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C200000000000000000000A6 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -262,6 +445,30 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C20000000000000000000068 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C20000000000000000000071 /* BibleScroll/StillmodeState.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C20000000000000000000086 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C2000000000000000000008F /* BibleScroll/StillmodeState.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C200000000000000000000A4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C200000000000000000000AD /* BibleScroll/StillmodeState.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -269,6 +476,21 @@
 			isa = PBXTargetDependency;
 			target = 84C291FA30B653FD00983503 /* StillwordWidgetsExtension */;
 			targetProxy = 84C2920F30B6540100983503 /* PBXContainerItemProxy */;
+		};
+		C2000000000000000000006F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C20000000000000000000064 /* StillmodeMonitor */;
+			targetProxy = C2000000000000000000006E /* PBXContainerItemProxy */;
+		};
+		C2000000000000000000008D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C20000000000000000000082 /* StillmodeShield */;
+			targetProxy = C2000000000000000000008C /* PBXContainerItemProxy */;
+		};
+		C200000000000000000000AB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C200000000000000000000A0 /* StillmodeAction */;
+			targetProxy = C200000000000000000000AA /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -307,6 +529,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = StillwordWidgetsExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 2;
@@ -390,6 +613,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = StillwordWidgetsExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 2;
@@ -462,6 +686,7 @@
 			baseConfigurationReference = A0000000000000000000000F /* Config/Debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/Stillmode.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = PJBH5QPZJJ;
@@ -485,6 +710,7 @@
 			baseConfigurationReference = A00000000000000000000011 /* Config/Release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/Stillmode.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = PJBH5QPZJJ;
@@ -499,6 +725,162 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.coderustlers.scrollbible;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		C2000000000000000000006B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Stillmode.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = PJBH5QPZJJ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StillmodeMonitor/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Stillmode;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.coderustlers.scrollbible.stillmodemonitor;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		C2000000000000000000006C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Stillmode.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = PJBH5QPZJJ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StillmodeMonitor/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Stillmode;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.coderustlers.scrollbible.stillmodemonitor;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		C20000000000000000000089 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Stillmode.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = PJBH5QPZJJ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StillmodeShield/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Stillmode;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.coderustlers.scrollbible.stillmodeshield;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		C2000000000000000000008A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Stillmode.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = PJBH5QPZJJ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StillmodeShield/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Stillmode;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.coderustlers.scrollbible.stillmodeshield;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		C200000000000000000000A7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Stillmode.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = PJBH5QPZJJ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StillmodeAction/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Stillmode;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.coderustlers.scrollbible.stillmodeaction;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		C200000000000000000000A8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Stillmode.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = PJBH5QPZJJ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StillmodeAction/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Stillmode;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.coderustlers.scrollbible.stillmodeaction;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
@@ -529,6 +911,33 @@
 			buildConfigurations = (
 				A0000000000000000000000D /* Debug */,
 				A0000000000000000000000E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C2000000000000000000006D /* Build configuration list for PBXNativeTarget "StillmodeMonitor" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C2000000000000000000006B /* Debug */,
+				C2000000000000000000006C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C2000000000000000000008B /* Build configuration list for PBXNativeTarget "StillmodeShield" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C20000000000000000000089 /* Debug */,
+				C2000000000000000000008A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C200000000000000000000A9 /* Build configuration list for PBXNativeTarget "StillmodeAction" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C200000000000000000000A7 /* Debug */,
+				C200000000000000000000A8 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

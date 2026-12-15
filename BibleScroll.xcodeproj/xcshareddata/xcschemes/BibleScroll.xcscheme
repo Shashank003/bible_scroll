@@ -52,11 +52,11 @@
       <CommandLineArguments>
          <CommandLineArgument
             argument = "-dev-skip-paywall"
-            isEnabled = "YES">
+            isEnabled = "NO">
          </CommandLineArgument>
          <CommandLineArgument
             argument = "-onboarding.reconnect.completed YES"
-            isEnabled = "YES">
+            isEnabled = "NO">
          </CommandLineArgument>
       </CommandLineArguments>
    </LaunchAction>

@@ -34,10 +34,10 @@ struct OnboardingVideoScreen: View {
                     VStack(spacing: 24) {
                         VStack(spacing: 14) {
                             Text(title)
-                                .font(.system(.largeTitle, design: .serif))
+                                .modifier(IntroductionHeadline())
                                 .foregroundStyle(AppStyle.ink)
                             Text(subtitle)
-                                .font(.body).foregroundStyle(.secondary)
+                                .font(.system(.body, design: .rounded)).foregroundStyle(.secondary)
                         }
                         .lineSpacing(4)
                         .multilineTextAlignment(.center)
@@ -61,13 +61,8 @@ struct OnboardingVideoScreen: View {
                 .scrollIndicators(.hidden)
             }
 
-            Button(action: next) {
-                Text("Continue").font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 58)
-                    .background(Color.black, in: Capsule())
-            }
-            .buttonStyle(.plain)
+            Button("Continue", action: next)
+            .buttonStyle(IntroductionButtonStyle())
             .padding(.horizontal, 30).padding(.top, 16).padding(.bottom, 26)
         }
         .background(AppStyle.canvas.ignoresSafeArea())
@@ -76,9 +71,11 @@ struct OnboardingVideoScreen: View {
 
     private func textHeight(_ text: String, style: UIFont.TextStyle, serif: Bool, width: CGFloat) -> CGFloat {
         let size = UITraitCollection(preferredContentSizeCategory: dynamicTypeSize.uiContentSizeCategory)
-        let base = UIFont.preferredFont(forTextStyle: style, compatibleWith: size)
-        let font = serif ? UIFont(descriptor: base.fontDescriptor.withDesign(.serif) ?? base.fontDescriptor,
-                                 size: base.pointSize) : base
+        let base = serif
+            ? UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: UIFont.systemFont(ofSize: 32, weight: .bold), compatibleWith: size)
+            : UIFont.preferredFont(forTextStyle: style, compatibleWith: size)
+        let font = UIFont(descriptor: base.fontDescriptor.withDesign(.rounded) ?? base.fontDescriptor,
+                          size: base.pointSize)
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = 4
         let bounds = (text as NSString).boundingRect(
