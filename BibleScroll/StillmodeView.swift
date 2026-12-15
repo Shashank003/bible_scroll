@@ -28,8 +28,6 @@ struct StillmodeView: View {
                           systemImage: mode.completed ? "checkmark.circle.fill" : "sun.horizon")
                         .foregroundStyle(mode.completed ? Color.green : AppStyle.bronze)
                     action(mode.completed ? "Pray again" : "Begin today’s prayer") { praying = true }
-                    Button("Turn off Stillmode and unblock apps", role: .destructive) { mode.disable() }
-                        .frame(minHeight: 44)
                 }
 
                 VStack(alignment: .leading, spacing: 18) {
@@ -53,6 +51,19 @@ struct StillmodeView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                     action(mode.enabled ? "Save changes" : "Enable Stillmode") { mode.enable(selection: selection, reset: reset) }
                         .disabled(!mode.authorized || selection.applicationTokens.isEmpty || mode.busy)
+                    if mode.enabled {
+                        Button { mode.disable() } label: {
+                            Label("Turn off Stillmode", systemImage: "power")
+                                .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                                .foregroundStyle(AppStyle.bronze)
+                                .frame(maxWidth: .infinity, minHeight: 52)
+                                .background(AppStyle.soft.opacity(0.45), in: Capsule())
+                                .overlay(Capsule().stroke(AppStyle.border, lineWidth: 1))
+                                .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Unblocks your selected apps and stops the daily Stillmode schedule")
+                    }
                 }.padding(22).background(AppStyle.surface, in: RoundedRectangle(cornerRadius: 24))
                 Text("Screen Time access is optional. App choices and prayer completion stay on this device. Existing Apple Screen Time limits remain separate.")
                     .font(.footnote).foregroundStyle(.secondary)

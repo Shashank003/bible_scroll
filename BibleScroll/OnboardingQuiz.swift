@@ -35,10 +35,10 @@ struct OnboardingQuestion: Identifiable {
             .init(id: "phone", title: "I get distracted by my phone", symbol: "iphone"),
             .init(id: "understanding", title: "I don’t always understand what I read", symbol: "text.book.closed")]),
         .init(id: "duration", title: "How much time would you like to set aside?", subtitle: "Start with an amount that fits your day.", choices: [
-            .init(id: "2", title: "2 minutes a day", symbol: "clock"),
-            .init(id: "5", title: "5 minutes a day", symbol: "clock"),
-            .init(id: "10", title: "10 minutes a day", symbol: "clock"),
-            .init(id: "15", title: "15 minutes or more", symbol: "clock")]),
+            .init(id: "2-5", title: "2–5 minutes a day", symbol: "clock"),
+            .init(id: "5-15", title: "5–15 minutes a day", symbol: "clock"),
+            .init(id: "30", title: "30 minutes a day", symbol: "clock"),
+            .init(id: "60", title: "1 hour a day", symbol: "clock")]),
         .init(id: "content", title: "What would you like to explore first?", subtitle: "Choose the part of Stillword that interests you most.", choices: [
             .init(id: "verses", title: "Reading one verse at a time", symbol: "book.pages"),
             .init(id: "analysis", title: "Verse explanations and context", symbol: "text.magnifyingglass"),

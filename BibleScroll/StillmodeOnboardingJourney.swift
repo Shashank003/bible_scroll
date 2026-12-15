@@ -53,9 +53,14 @@ struct TimeForGodIntroduction: View {
     let back: () -> Void
     let next: () -> Void
     @AppStorage(OnboardingPreferences.key) private var preferences = "{}"
-    private var dailyMinutes: String {
-        let value = OnboardingPreferences.decode(preferences)["duration"] ?? "5"
-        return ["2", "5", "10", "15"].contains(value) ? value : "5"
+    private var dailyTime: String {
+        switch OnboardingPreferences.decode(preferences)["duration"] {
+        case "2-5": return "2–5 minutes"
+        case "5-15": return "5–15 minutes"
+        case "30": return "30 minutes"
+        case "60": return "1 hour"
+        default: return "a few minutes"
+        }
     }
     var body: some View {
         JourneyPage(back: back, next: next) {
@@ -66,7 +71,7 @@ struct TimeForGodIntroduction: View {
             Text("Make more time\nfor God.")
                 .modifier(IntroductionHeadline()).foregroundStyle(IntroductionStyle.brown)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-            Text("Start with \(dailyMinutes) minutes a day for Scripture and prayer.")
+            Text("Start with \(dailyTime) a day for Scripture and prayer.")
                 .font(.system(.body, design: .rounded)).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center).lineSpacing(4)
         }
