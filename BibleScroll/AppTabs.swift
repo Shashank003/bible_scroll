@@ -39,7 +39,7 @@ struct AppTabs: View {
                         .tabVisibility(selectedTab == 0)
                     }
                     if visitedTabs.contains(2) || selectedTab == 2 {
-                        DiscoverView(library: library)
+                        ShortsView()
                             .tabVisibility(selectedTab == 2)
                     }
                     if visitedTabs.contains(3) || selectedTab == 3 {
@@ -107,7 +107,7 @@ struct AppTabs: View {
     private var compactTabBar: some View {
         HStack(spacing: 3) {
             tabButton("Home", icon: "house", selectedIcon: "house.fill", tag: 0)
-            tabButton("Discover", icon: "sparkles", selectedIcon: "sparkles", tag: 2)
+            tabButton("Shorts", icon: "play.rectangle", selectedIcon: "play.rectangle.fill", tag: 2)
             tabButton("Daily Reading", icon: "sun.max", selectedIcon: "sun.max.fill", tag: 3,
                       pending: plans.hasPendingReading(on: currentDate))
             tabButton("Stillmode", icon: "leaf", selectedIcon: "leaf.fill", tag: 4)

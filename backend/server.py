@@ -3,11 +3,13 @@ import hmac
 import json
 import os
 from pathlib import Path
+from datetime import datetime, timezone
 import re
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import Request, urlopen
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent
 for line in (ROOT / '.env').read_text().splitlines() if (ROOT / '.env').exists() else []:
@@ -39,6 +41,36 @@ FIELDS = ['explanation', 'deeperStudy', 'historicalContext', 'originalLanguage',
 slots = threading.BoundedSemaphore(3)
 rate_lock = threading.Lock()
 request_times = []
+
+
+def shorts_catalog():
+    """Publish media only after its scheduled UTC release; videos live on a CDN."""
+    catalog = json.loads((ROOT / 'data' / 'shorts.json').read_text())
+    ids = set()
+    for story in catalog['stories']:
+        if story['id'] in ids:
+            raise ValueError('Duplicate story ID')
+        ids.add(story['id'])
+        episode_ids = set()
+        for episode in story['episodes']:
+            if episode['id'] in episode_ids:
+                raise ValueError('Duplicate episode ID')
+            episode_ids.add(episode['id'])
+            release = episode.get('publishedAt')
+            if release:
+                date = datetime.fromisoformat(release.replace('Z', '+00:00'))
+                if date.tzinfo is None:
+                    raise ValueError('Release date requires a timezone')
+                if date > datetime.now(timezone.utc):
+                    episode['videoURL'] = None
+            for field in ('videoURL', 'coverURL'):
+                url = episode.get(field)
+                if url and (urlparse(url).scheme != 'https' or not urlparse(url).hostname):
+                    raise ValueError('Media URLs must use HTTPS')
+        cover = story.get('coverURL')
+        if cover and (urlparse(cover).scheme != 'https' or not urlparse(cover).hostname):
+            raise ValueError('Cover URLs must use HTTPS')
+    return catalog
 
 
 def generate(verse_id, translation):
@@ -96,6 +128,11 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def do_GET(self):
+        if self.path == '/v1/shorts':
+            try:
+                return self.respond(200, shorts_catalog())
+            except (ValueError, KeyError, TypeError, OSError):
+                return self.respond(503, {'error': 'shorts_unavailable'})
         self.respond(200 if self.path == '/health' else 404,
                      {'status': 'ok', 'mode': APP_ENV} if self.path == '/health' else {'error': 'not_found'})
 
