@@ -11,13 +11,11 @@ struct OnboardingView: View {
             if step == 16 {
                 PaywallView(back: { navigate(to: 14) }, finish: finish)
             } else if step == 15 {
-                ReminderIntroduction(back: { navigate(to: 11) }, next: { navigate(to: 12) })
+                ReminderIntroduction(back: { navigate(to: 11) }, next: { navigate(to: 13) })
             } else if step == 14 {
                 ReaderReviewsIntroduction(back: { navigate(to: 13) }, next: { navigate(to: 16) })
             } else if step == 13 {
-                OnboardingPledge(back: { navigate(to: 12) }, next: { navigate(to: 14) })
-            } else if step == 12 {
-                ScreenTimeConnectionIntroduction(back: { navigate(to: 15) }, next: { navigate(to: 13) })
+                OnboardingPledge(back: { navigate(to: 15) }, next: { navigate(to: 14) })
             } else if step == 11 {
                 ReadingTimeIntroduction(back: { navigate(to: 10) }, next: { navigate(to: 15) })
             } else if step == 10 {

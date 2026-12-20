@@ -23,7 +23,53 @@ private struct ShortsCatalog: Decodable {
     let stories: [ShortStory]
 }
 
+/// Store-facing screen until the first films are ready to publish.
+/// The catalog and playback implementation remains below for the launch.
 struct ShortsView: View {
+    var isActive = true
+
+    var body: some View {
+        ZStack {
+            AppStyle.backdrop.ignoresSafeArea()
+            ScrollView {
+                VStack(spacing: 24) {
+                    Spacer(minLength: 60)
+                    Image(systemName: "play.rectangle.fill")
+                        .font(.system(size: 44, weight: .light))
+                        .foregroundStyle(AppStyle.bronze)
+                        .frame(width: 112, height: 112)
+                        .background(AppStyle.paper, in: RoundedRectangle(cornerRadius: 32))
+                        .overlay(RoundedRectangle(cornerRadius: 32).stroke(AppStyle.border))
+                        .shadow(color: AppStyle.shadow, radius: 24, y: 10)
+                        .accessibilityHidden(true)
+
+                    Text("SHORTS")
+                        .font(.caption.weight(.semibold))
+                        .tracking(3)
+                        .foregroundStyle(AppStyle.bronze)
+                    Text("Coming soon")
+                        .font(.system(.largeTitle, design: .serif).weight(.medium))
+                        .foregroundStyle(AppStyle.ink)
+                    Text("Watch the Bible,\nstory by story.")
+                        .font(.title3)
+                        .foregroundStyle(AppStyle.ink.opacity(0.65))
+                        .lineSpacing(5)
+                    Spacer(minLength: 60)
+                }
+                .multilineTextAlignment(.center)
+                .padding(28)
+                .frame(maxWidth: .infinity)
+            }
+            .defaultScrollAnchor(.center)
+        }
+    }
+}
+
+private struct ShortsLibraryView: View {
+    var isActive = true
+    @ObservedObject private var history = ShortsWatchHistory.shared
+    @State private var featuredIDs: [String] = []
+    @State private var featuredID: String?
     @State private var storyByStory = false
     @State private var stories: [ShortStory] = []
     @State private var loading = false
@@ -63,7 +109,8 @@ struct ShortsView: View {
                                 episodeRow(story)
                             }
                         } else {
-                            introduction
+                            featuredCarousel
+                            continueWatching
                             storyRow("Old Testament", stories: stories.filter { !$0.isNewTestament })
                             storyRow("New Testament", stories: stories.filter { $0.isNewTestament })
                         }
@@ -77,6 +124,9 @@ struct ShortsView: View {
         }
         .tint(AppStyle.bronze)
         .task { await loadCatalog() }
+        .onChange(of: isActive) { _, active in
+            if active { shuffleFeatured(); Task { await loadCatalog() } }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await loadCatalog() } }
         }
@@ -105,6 +155,7 @@ struct ShortsView: View {
             let catalog = try JSONDecoder().decode(ShortsCatalog.self, from: data)
             guard Set(catalog.stories.map(\.id)).count == catalog.stories.count else { throw URLError(.cannotParseResponse) }
             stories = catalog.stories
+            if featuredIDs.isEmpty || Set(featuredIDs) != Set(stories.map(\.id)) { shuffleFeatured() }
             failed = false
         } catch is CancellationError {
         } catch {
@@ -119,6 +170,93 @@ struct ShortsView: View {
         }
     }
 
+    private func shuffleFeatured() {
+        var ids = stories.map(\.id).shuffled()
+        if ids.count > 1, ids.first == featuredID {
+            ids.swapAt(0, 1)
+        }
+        featuredIDs = ids
+        featuredID = ids.first
+    }
+
+    private var featuredCarousel: some View {
+        VStack(spacing: 12) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(featuredIDs, id: \.self) { id in
+                        if let story = stories.first(where: { $0.id == id }) {
+                            NavigationLink { storyDetail(story) } label: {
+                                poster(story)
+                                    .frame(height: 330)
+                                    .containerRelativeFrame(.horizontal, count: 1, spacing: 12)
+                            }
+                            .buttonStyle(.plain)
+                            .id(id)
+                        }
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .contentMargins(.horizontal, 28, for: .scrollContent)
+            .scrollTargetBehavior(.viewAligned)
+            .scrollPosition(id: $featuredID)
+            if !featuredIDs.isEmpty {
+                Text("\((featuredIDs.firstIndex(of: featuredID ?? "") ?? 0) + 1) / \(featuredIDs.count)")
+                    .font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                    .accessibilityLabel("Featured story \((featuredIDs.firstIndex(of: featuredID ?? "") ?? 0) + 1) of \(featuredIDs.count)")
+            }
+        }
+    }
+
+    private var continueWatching: some View {
+        let items = history.entries.compactMap { entry -> (ShortsWatchHistory.Entry, ShortStory, ShortEpisode)? in
+            for story in stories {
+                if let episode = story.episodes.first(where: { $0.id == entry.id && $0.videoURL != nil }) {
+                    return (entry, story, episode)
+                }
+            }
+            return nil
+        }
+        return VStack(alignment: .leading, spacing: 14) {
+            Text("Continue watching").font(.title3.weight(.semibold)).padding(.horizontal, 22)
+            if items.isEmpty {
+                HStack(spacing: 14) {
+                    Image(systemName: "play.circle").font(.title2).foregroundStyle(AppStyle.bronze)
+                    Text("Your unfinished stories will appear here.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
+                .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+                .background(AppStyle.paper, in: RoundedRectangle(cornerRadius: 20))
+                .padding(.horizontal, 22)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: 14) {
+                        ForEach(items, id: \.0.id) { entry, story, episode in
+                            Button { playing = episode } label: {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    poster(story).frame(width: 132, height: 172)
+                                        .overlay(alignment: .bottomLeading) {
+                                            Image(systemName: "play.fill")
+                                                .font(.caption).foregroundStyle(.white)
+                                                .padding(10).background(.black.opacity(0.5), in: Circle()).padding(10)
+                                        }
+                                    ProgressView(value: entry.fraction).tint(AppStyle.bronze)
+                                    Text(episode.title).font(.subheadline.weight(.medium)).lineLimit(2)
+                                    Text("Resume at \(Int(entry.seconds) / 60):\(String(format: "%02d", Int(entry.seconds) % 60))")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                                .frame(width: 132, alignment: .leading)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Resume \(story.title), \(episode.title)")
+                        }
+                    }
+                    .padding(.horizontal, 22).padding(.bottom, 8)
+                }
+            }
+        }
+    }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(alignment: .firstTextBaseline) {
@@ -127,6 +265,9 @@ struct ShortsView: View {
                 Text("STILLWORD").font(.caption2.weight(.semibold)).tracking(2)
                     .foregroundStyle(AppStyle.bronze)
             }
+            Text("Watch the Bible, story by story.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
             Picker("Browse shorts", selection: $storyByStory) {
                 Text("Browse").tag(false)
                 Text("Story by story").tag(true)

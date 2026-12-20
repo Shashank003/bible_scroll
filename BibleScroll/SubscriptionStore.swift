@@ -69,6 +69,21 @@ final class SubscriptionStore: NSObject, ObservableObject, PurchasesDelegate {
     @Published private(set) var willRenew = false
     @Published private(set) var isTrial = false
     @Published private(set) var currentProduct: StoreProduct?
+    @Published private(set) var testerAccess = false
+
+    // Opt-in build setting plus a sandbox receipt. Receipt detection alone is
+    // insufficient: Apple's review environment can also use sandbox receipts.
+    var canSkipPaywallForTesting: Bool {
+        let enabled = Bundle.main.object(forInfoDictionaryKey: "TestFlightPaywallSkipEnabled") as? String
+        return enabled == "YES"
+            && Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+            && Bundle.main.path(forResource: "embedded", ofType: "mobileprovision") == nil
+    }
+
+    func skipPaywallForTesting() {
+        guard canSkipPaywallForTesting, !busy else { return }
+        testerAccess = true
+    }
 
     var currentPlanName: String {
         guard hasPremium else { return "No active subscription" }
@@ -89,7 +104,7 @@ final class SubscriptionStore: NSObject, ObservableObject, PurchasesDelegate {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-dev-skip-paywall") { return true }
         #endif
-        return hasPremium
+        return hasPremium || (canSkipPaywallForTesting && testerAccess)
     }
 
     var rescueRegularAnnual: SubscriptionOption? {

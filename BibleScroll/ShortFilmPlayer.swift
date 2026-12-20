@@ -12,9 +12,11 @@ import Combine
     private var ended: NSObjectProtocol?
     private let key: String
     private let url: URL
+    private let episodeID: String
 
     init(episodeID: String, url: URL) {
         self.url = url
+        self.episodeID = episodeID
         key = "shorts.position.\(episodeID)"
         clock = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 2, preferredTimescale: 600), queue: .main) { [weak self] _ in
             Task { @MainActor [weak self] in self?.savePosition() }
@@ -24,6 +26,7 @@ import Combine
                 guard let self, let item = notification.object as? AVPlayerItem, item === self.player.currentItem else { return }
                 UserDefaults.standard.set(0, forKey: self.key)
                 UserDefaults.standard.set(true, forKey: "shorts.watched.\(episodeID)")
+                ShortsWatchHistory.shared.remove(id: episodeID)
             }
         }
     }
@@ -55,6 +58,7 @@ import Combine
         let duration = player.currentItem?.duration.seconds ?? .nan
         guard seconds.isFinite, seconds >= 0 else { return }
         UserDefaults.standard.set(duration.isFinite && seconds >= duration - 1 ? 0 : seconds, forKey: key)
+        ShortsWatchHistory.shared.record(id: episodeID, seconds: seconds, duration: duration)
     }
 
     deinit {

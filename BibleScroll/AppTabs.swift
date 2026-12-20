@@ -39,7 +39,7 @@ struct AppTabs: View {
                         .tabVisibility(selectedTab == 0)
                     }
                     if visitedTabs.contains(2) || selectedTab == 2 {
-                        ShortsView()
+                        ShortsView(isActive: selectedTab == 2)
                             .tabVisibility(selectedTab == 2)
                     }
                     if visitedTabs.contains(3) || selectedTab == 3 {

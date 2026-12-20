@@ -2,3 +2,5 @@
 AI_BACKEND_URL = https:/$()/biblescrollbackend-production.up.railway.app
 #include? "Backend.release.local.xcconfig"
 INFOPLIST_FILE = $(SRCROOT)/Config/Release-Info.plist
+// Set YES only when archiving a tester build. Keep NO for App Store submission.
+TESTFLIGHT_PAYWALL_SKIP = NO

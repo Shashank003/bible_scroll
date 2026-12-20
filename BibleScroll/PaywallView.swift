@@ -62,6 +62,21 @@ struct PaywallView: View {
         .foregroundStyle(AppStyle.ink)
         .tint(AppStyle.bronze)
         .preferredColorScheme(.light)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if subscriptions.canSkipPaywallForTesting {
+                Button {
+                    subscriptions.skipPaywallForTesting()
+                    if subscriptions.grantsAccess { finish() }
+                } label: {
+                    Label("Skip paywall · TestFlight", systemImage: "forward.end")
+                        .font(.footnote.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .background(AppStyle.surface)
+                .disabled(subscriptions.busy)
+            }
+        }
         .task {
             if subscriptions.hasPremium { finish(); return }
             if subscriptions.options.isEmpty { await subscriptions.load() }

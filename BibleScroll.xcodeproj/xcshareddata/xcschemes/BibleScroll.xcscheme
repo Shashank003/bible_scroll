@@ -17,6 +17,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A00000000000000000000005"
                BuildableName = "BibleScroll.app"
+               BlueprintName = "BibleScroll"
                ReferencedContainer = "container:BibleScroll.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -46,6 +47,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A00000000000000000000005"
             BuildableName = "BibleScroll.app"
+            BlueprintName = "BibleScroll"
             ReferencedContainer = "container:BibleScroll.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -72,6 +74,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A00000000000000000000005"
             BuildableName = "BibleScroll.app"
+            BlueprintName = "BibleScroll"
             ReferencedContainer = "container:BibleScroll.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

@@ -81,7 +81,7 @@ final class StillmodeStore: ObservableObject {
             message = "Stillmode needs its shared App Group enabled in Xcode before it can block apps."
             return
         }
-        guard authorized else { message = "Allow Screen Time access first."; return }
+        guard authorized else { message = "Stillmode needs Screen Time access to pause your selected apps. The rest of Stillword is available without this permission."; return }
         guard !selection.applicationTokens.isEmpty else { message = "Choose at least one individual app. Category and website selections aren’t used."; return }
         let time = Calendar.current.dateComponents([.hour, .minute], from: reset)
         // Stop the old schedule before changing settings; callbacks see disabled state.

@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>TestFlightPaywallSkipEnabled</key>
+	<string>$(TESTFLIGHT_PAYWALL_SKIP)</string>
 	<key>AIBackendDemoToken</key>
 	<string>$(AI_BACKEND_DEMO_TOKEN)</string>
 	<key>AIBackendURL</key>

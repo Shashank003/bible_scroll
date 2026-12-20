@@ -7,6 +7,8 @@ struct StillmodeView: View {
     @ObservedObject private var mode = StillmodeStore.shared
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var phase
+    @Environment(\.openURL) private var openURL
+    @State private var attemptedConnection = false
     @State private var selection = StillmodeState.selection
     @State private var reset = Calendar.current.date(from: DateComponents(hour: StillmodeState.hour, minute: StillmodeState.minute)) ?? .now
     @State private var picking = false
@@ -30,13 +32,35 @@ struct StillmodeView: View {
                     action(mode.completed ? "Pray again" : "Begin today’s prayer") { praying = true }
                 }
 
+                if !mode.authorized {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Label("Screen Time access", systemImage: "hourglass")
+                            .font(.title3.weight(.semibold))
+                        Text("Stillmode uses Screen Time to pause the apps you choose until you finish your daily prayer. Screen Time access is needed only for this optional feature. You can use the rest of Stillword without it.")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        action(mode.busy ? "Continuing…" : "Continue") {
+                            Task {
+                                await mode.authorize()
+                                attemptedConnection = true
+                            }
+                        }.disabled(mode.busy)
+                        if attemptedConnection && !mode.busy {
+                            Text("Screen Time isn’t connected. Stillmode will remain off. You can continue using the other tabs or review your settings.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                            Button("Open Settings") {
+                                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                            }
+                            .font(.subheadline.weight(.medium))
+                            .frame(minHeight: 44)
+                        }
+                    }
+                    .padding(22)
+                    .background(AppStyle.surface, in: RoundedRectangle(cornerRadius: 24))
+                }
+
                 VStack(alignment: .leading, spacing: 18) {
                     Text("Your daily rhythm").font(.system(.title2, design: .serif))
-                    if !mode.authorized {
-                        action(mode.busy ? "Requesting access…" : "Allow Screen Time access") {
-                            Task { await mode.authorize() }
-                        }.disabled(mode.busy)
-                    }
                     Button { picking = true } label: {
                         HStack {
                             Label("Choose distracting apps", systemImage: "apps.iphone")
