@@ -85,7 +85,7 @@ struct ReadingTimeIntroduction: View {
         JourneyPage(back: back, next: next, buttonTitle: "Start journey") {
             Text("📖").font(.system(size: 96)).padding(.bottom, 8).accessibilityHidden(true)
             (
-                Text("You could read the\n").foregroundStyle(IntroductionStyle.ink)
+                Text("You could watch the\n").foregroundStyle(IntroductionStyle.ink)
                 + Text("entire Bible").foregroundStyle(IntroductionStyle.brown)
                 + Text(" in 30 days").foregroundStyle(IntroductionStyle.ink)
             )

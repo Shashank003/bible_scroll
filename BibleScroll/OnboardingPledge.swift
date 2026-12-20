@@ -15,6 +15,7 @@ private struct SignedPledge: Codable {
 struct OnboardingPledge: View {
     let back: () -> Void
     let next: () -> Void
+    var requestsName = false
     @AppStorage(OnboardingPreferences.key) private var preferences = "{}"
     @AppStorage("onboarding.pledge.v1") private var signedData = Data()
     @State private var strokes: [[PledgePoint]] = []
@@ -59,11 +60,27 @@ struct OnboardingPledge: View {
                     Text("MY COMMITMENT")
                         .font(.system(.caption, design: .rounded).weight(.bold)).tracking(2)
                         .foregroundStyle(IntroductionStyle.brown)
+                    if requestsName {
+                        TextField("Your name (optional)", text: Binding(
+                            get: { OnboardingPreferences.decode(preferences)["name"] ?? "" },
+                            set: { value in
+                                var answers = OnboardingPreferences.decode(preferences)
+                                answers["name"] = String(value.replacingOccurrences(of: "\n", with: " ").prefix(50))
+                                if let data = try? JSONEncoder().encode(answers), let json = String(data: data, encoding: .utf8) {
+                                    preferences = json
+                                    clearSignature()
+                                }
+                            }))
+                            .textContentType(.givenName).textInputAutocapitalization(.words)
+                            .autocorrectionDisabled()
+                            .padding(16)
+                            .background(IntroductionStyle.brown.opacity(0.05), in: RoundedRectangle(cornerRadius: 14))
+                    }
                     (
                         Text("I, ") + Text(name).bold()
                         + Text(", will use Stillword to ")
                         + Text("put God first every day").bold()
-                        + Text(", and ") + Text("read the Bible before I scroll.").bold()
+                        + Text(", and ") + Text("read the Bible.").bold()
                     )
                     .font(.system(.title3, design: .rounded))
                     .lineSpacing(5).fixedSize(horizontal: false, vertical: true)
@@ -99,9 +116,6 @@ struct OnboardingPledge: View {
                 .background(.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 28))
                 .overlay(RoundedRectangle(cornerRadius: 28).stroke(IntroductionStyle.brown.opacity(0.09)))
                 .shadow(color: IntroductionStyle.brown.opacity(0.04), radius: 18, y: 8)
-                Text("Your personal pledge and signature stay on this device.")
-                    .font(.system(.footnote, design: .rounded)).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
                 if saveError {
                     Text("Your signature couldn’t be saved. Please try again.")
                         .font(.system(.footnote, design: .rounded)).foregroundStyle(.red)

@@ -24,7 +24,7 @@ private struct AppEntryView: View {
 
     var body: some View {
         Group {
-            if launching || (completed && !subscriptions.bootstrapped) {
+            if (launching && (completed || !OnboardingPresentation.useShortsFlow)) || (completed && !subscriptions.bootstrapped) {
                 AppLoadingView()
             } else if completed {
                 if subscriptions.grantsAccess {

@@ -83,6 +83,11 @@ struct SettingsView: View {
                         Text("The World English Bible is public domain. The King James Version is public domain outside the United Kingdom; special publication rights apply in the United Kingdom. Our app copyright does not claim ownership of public-domain Bible text.")
                         Link("WEB source and copyright information", destination: URL(string: "https://ebible.org/engwebp/copyright.htm")!)
                         Link("KJV source and copyright information", destination: URL(string: "https://ebible.org/eng-kjv2006/copr.htm")!)
+                        Text("Onboarding music")
+                            .font(.headline)
+                        Text("“Clean Soul” by Kevin MacLeod (incompetech.com), licensed under Creative Commons Attribution 4.0 International. Playback volume is reduced and the recording repeats during onboarding.")
+                        Link("Music source", destination: URL(string: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300033")!)
+                        Link("Creative Commons Attribution 4.0 license", destination: URL(string: "https://creativecommons.org/licenses/by/4.0/")!)
                     }
                 }
                 .navigationTitle("Copyright info").navigationBarTitleDisplayMode(.inline)

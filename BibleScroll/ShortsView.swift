@@ -23,11 +23,25 @@ private struct ShortsCatalog: Decodable {
     let stories: [ShortStory]
 }
 
-/// Store-facing screen until the first films are ready to publish.
-/// The catalog and playback implementation remains below for the launch.
+/// Compile-time presentation choice, shared by all users of a given build.
+/// Set true before archiving a release while Shorts is still unfinished.
+private enum ShortsRelease {
+    static let showComingSoon = false
+}
+
 struct ShortsView: View {
     var isActive = true
 
+    var body: some View {
+        if ShortsRelease.showComingSoon {
+            ShortsComingSoonView()
+        } else {
+            ShortsLibraryView(isActive: isActive)
+        }
+    }
+}
+
+private struct ShortsComingSoonView: View {
     var body: some View {
         ZStack {
             AppStyle.backdrop.ignoresSafeArea()

@@ -68,13 +68,15 @@ struct OnboardingQuiz: View {
     @Binding var questionIndex: Int
     let back: () -> Void
     let next: () -> Void
+    var questions: [OnboardingQuestion] = OnboardingQuestion.all
+    var showsScreenTimeInsight = true
     @AppStorage(OnboardingPreferences.key) private var storedAnswers = "{}"
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var showingScreenTimeInsight = false
 
     private var question: OnboardingQuestion {
-        OnboardingQuestion.all[min(max(0, questionIndex), OnboardingQuestion.all.count - 1)]
+        questions[min(max(0, questionIndex), questions.count - 1)]
     }
     private var selected: String? { OnboardingPreferences.decode(storedAnswers)[question.id] }
     private var validSelection: Bool {
@@ -89,22 +91,29 @@ struct OnboardingQuiz: View {
             }, next: {
                 showingScreenTimeInsight = false
                 questionIndex += 1
-            })
+            }, yearsOverride: question.id == "shorts.socialMediaTime" ? socialMediaYears : nil,
+               activityLabel: question.id == "shorts.socialMediaTime" ? "years on social media" : "years on your phone")
         } else {
-            questions
+            questionScreen
         }
     }
 
-    private var questions: some View {
+    // Display values follow the option order: 5, 10, 15, 20, then 25 years.
+    private var socialMediaYears: Double {
+        guard let index = question.choices.firstIndex(where: { $0.id == selected }) else { return 0 }
+        return Double(index + 1) * 5
+    }
+
+    private var questionScreen: some View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
                 Button(action: previous) {
                     Image(systemName: "chevron.left").font(.system(size: 23, weight: .semibold))
                         .frame(width: 44, height: 44)
                 }.buttonStyle(.plain).accessibilityLabel("Previous question")
-                ProgressView(value: Double(questionIndex + 1), total: Double(OnboardingQuestion.all.count))
+                ProgressView(value: Double(questionIndex + 1), total: Double(questions.count))
                     .tint(IntroductionStyle.brown).accessibilityLabel("Question progress")
-                Text("\(questionIndex + 1) of \(OnboardingQuestion.all.count)")
+                Text("\(questionIndex + 1) of \(questions.count)")
                     .font(.system(.caption, design: .rounded).weight(.semibold)).monospacedDigit()
             }.padding(.horizontal, 18).padding(.top, 6)
             ScrollView {
@@ -154,8 +163,6 @@ struct OnboardingQuiz: View {
                         }
                     }
                     }
-                    Text("Your answers stay on this device. You can go back to change them.")
-                        .font(.system(.footnote, design: .rounded)).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 24).padding(.vertical, 28)
                 .frame(maxWidth: 520).frame(maxWidth: .infinity)
@@ -181,11 +188,11 @@ struct OnboardingQuiz: View {
     }
     private func advance() {
         guard validSelection else { return }
-        if question.id == "socialHours" {
+        if showsScreenTimeInsight && ["socialHours", "shorts.socialMediaTime"].contains(question.id) {
             showingScreenTimeInsight = true
             return
         }
-        if questionIndex < OnboardingQuestion.all.count - 1 {
+        if questionIndex < questions.count - 1 {
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { questionIndex += 1 }
         } else { next() }
     }
@@ -193,6 +200,7 @@ struct OnboardingQuiz: View {
 
 struct OnboardingPreferencesLoading: View {
     let next: () -> Void
+    var questions: [OnboardingQuestion]? = nil
     @AppStorage(OnboardingPreferences.key) private var storedAnswers = "{}"
     @Environment(\.scenePhase) private var phase
     @State private var percent = 0
@@ -220,9 +228,20 @@ struct OnboardingPreferencesLoading: View {
                     .font(.system(.body, design: .rounded)).foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                 VStack(alignment: .leading, spacing: 18) {
+                    if let questions {
+                        ForEach(questions) { question in
+                            if let selected = OnboardingPreferences.decode(storedAnswers)[question.id],
+                               let choice = question.choices.first(where: { $0.id == selected }) {
+                                Label(choice.title, systemImage: choice.symbol)
+                                    .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                                    .foregroundStyle(IntroductionStyle.ink)
+                            }
+                        }
+                    } else {
                     preference("Your focus", id: "goal", symbol: "scope")
                     preference("Your daily time", id: "duration", symbol: "clock")
                     preference("Your interests", id: "content", symbol: "book")
+                    }
                 }
                 .padding(22).frame(maxWidth: .infinity, alignment: .leading)
                 .background(.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 24))

@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct OnboardingView: View {
+struct LegacyOnboardingView: View {
     let finish: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var step = 0

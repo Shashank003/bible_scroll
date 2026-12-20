@@ -4,16 +4,17 @@ struct SocialTimeIntroduction: View {
     let answer: String
     let back: () -> Void
     let next: () -> Void
+    var dailyHoursOverride: Double? = nil
+    var yearsOverride: Double? = nil
+    var activityLabel = "years on your phone"
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var floating = false
     @State private var displayedYears = 0.0
     @ScaledMetric(relativeTo: .largeTitle) private var numberSize = 68
 
     private let horizon = 60
-    // Selected category bounds, projected over 60 years:
-    // hours × 60 / 24 = 5, 10, 15, 20 full years respectively.
-    private var hours: Double { ScreenTimeComparison.hours(for: answer) }
-    private var years: Double { hours * Double(horizon) / 24 }
+    private var hours: Double { dailyHoursOverride ?? ScreenTimeComparison.hours(for: answer) }
+    private var years: Double { yearsOverride ?? (hours * Double(horizon) / 24) }
     private var formattedYears: String { years.formatted(.number.precision(.fractionLength(0))) }
 
     var body: some View {
@@ -32,14 +33,11 @@ struct SocialTimeIntroduction: View {
                     Text("At this rate you are going to spend")
                         .modifier(IntroductionHeadline()).multilineTextAlignment(.center)
                     VStack(spacing: 8) {
-                        Text("ESTIMATE OVER \(horizon) YEARS")
-                            .font(.system(.caption, design: .rounded).weight(.semibold)).tracking(1.4)
-                            .foregroundStyle(IntroductionStyle.ink.opacity(0.6))
                         Text(displayedYears, format: .number.precision(.fractionLength(0...1)))
                             .font(.system(size: numberSize, weight: .bold, design: .rounded))
                             .contentTransition(.numericText(value: displayedYears))
                             .monospacedDigit()
-                        Text("years on your phone")
+                        Text(activityLabel)
                             .font(.system(.title3, design: .rounded).weight(.bold))
                             .multilineTextAlignment(.center)
                     }
@@ -47,7 +45,7 @@ struct SocialTimeIntroduction: View {
                     .background(.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 28))
                     .overlay(RoundedRectangle(cornerRadius: 28).stroke(IntroductionStyle.brown.opacity(0.1)))
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Estimated \(formattedYears) years on your phone over \(horizon) years")
+                    .accessibilityLabel("\(formattedYears) \(activityLabel)")
                     Spacer(minLength: 12)
                 }
                 .padding(.horizontal, 24).padding(.bottom, 18)
