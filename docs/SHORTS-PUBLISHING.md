@@ -15,4 +15,8 @@ Shorts stream over HTTPS. There are no offline downloads. The existing subscript
 
 Upload and verify media first, then add/update the catalog and deploy. The app refreshes on opening Shorts, returning to the foreground, and pull-to-refresh. Existing installed versions with this feature do not need an App Store update for new catalog entries. Newly installing this feature does require a new app build.
 
-All three Adam & Eve episodes now have Cloudflare Stream HLS playback links: The Garden of Eden, The Serpent’s Temptation, and The Fall of Mankind. Other stories remain planned entries without video links. Replace planned titles/episode groupings as the films are produced. Captions can be embedded as selectable subtitle tracks in the media; separate caption URL delivery is not implemented yet.
+All three Adam & Eve episodes now have Cloudflare Stream HLS playback links: The Garden of Eden, The Serpent’s Temptation, and The Fall of Mankind. Adam & Eve is the only published story in the catalog. Placeholder stories have been removed. Add future stories here when ready; the app has no built-in story list or Coming soon presentation switch. Captions can be embedded as selectable subtitle tracks in the media; separate caption URL delivery is not implemented yet.
+
+## Thumbnails
+
+Stories and episodes support optional `coverURL` values. Adam & Eve uses Cloudflare-generated JPEG thumbnails, including a separate frame from each episode. The app displays episode covers with the story cover as a fallback. Cloudflare thumbnail URLs were verified as accessible on December 22, 2026. The live Railway endpoint was still serving the old placeholder catalog at that check; deploy the updated backend catalog before testing.

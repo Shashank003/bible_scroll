@@ -5,6 +5,7 @@ private struct ShortEpisode: Decodable, Identifiable {
     let id: String
     let title: String
     let videoURL: URL?
+    let coverURL: URL?
 }
 
 private struct ShortStory: Decodable, Identifiable {
@@ -23,59 +24,12 @@ private struct ShortsCatalog: Decodable {
     let stories: [ShortStory]
 }
 
-/// Compile-time presentation choice, shared by all users of a given build.
-/// Set true before archiving a release while Shorts is still unfinished.
-private enum ShortsRelease {
-    static let showComingSoon = false
-}
-
+/// All story and episode content comes from the backend catalog.
 struct ShortsView: View {
     var isActive = true
 
     var body: some View {
-        if ShortsRelease.showComingSoon {
-            ShortsComingSoonView()
-        } else {
-            ShortsLibraryView(isActive: isActive)
-        }
-    }
-}
-
-private struct ShortsComingSoonView: View {
-    var body: some View {
-        ZStack {
-            AppStyle.backdrop.ignoresSafeArea()
-            ScrollView {
-                VStack(spacing: 24) {
-                    Spacer(minLength: 60)
-                    Image(systemName: "play.rectangle.fill")
-                        .font(.system(size: 44, weight: .light))
-                        .foregroundStyle(AppStyle.bronze)
-                        .frame(width: 112, height: 112)
-                        .background(AppStyle.paper, in: RoundedRectangle(cornerRadius: 32))
-                        .overlay(RoundedRectangle(cornerRadius: 32).stroke(AppStyle.border))
-                        .shadow(color: AppStyle.shadow, radius: 24, y: 10)
-                        .accessibilityHidden(true)
-
-                    Text("SHORTS")
-                        .font(.caption.weight(.semibold))
-                        .tracking(3)
-                        .foregroundStyle(AppStyle.bronze)
-                    Text("Coming soon")
-                        .font(.system(.largeTitle, design: .serif).weight(.medium))
-                        .foregroundStyle(AppStyle.ink)
-                    Text("Watch the Bible,\nstory by story.")
-                        .font(.title3)
-                        .foregroundStyle(AppStyle.ink.opacity(0.65))
-                        .lineSpacing(5)
-                    Spacer(minLength: 60)
-                }
-                .multilineTextAlignment(.center)
-                .padding(28)
-                .frame(maxWidth: .infinity)
-            }
-            .defaultScrollAnchor(.center)
-        }
+        ShortsLibraryView(isActive: isActive)
     }
 }
 
@@ -125,8 +79,12 @@ private struct ShortsLibraryView: View {
                         } else {
                             featuredCarousel
                             continueWatching
-                            storyRow("Old Testament", stories: stories.filter { !$0.isNewTestament })
-                            storyRow("New Testament", stories: stories.filter { $0.isNewTestament })
+                            if stories.contains(where: { !$0.isNewTestament }) {
+                                storyRow("Old Testament", stories: stories.filter { !$0.isNewTestament })
+                            }
+                            if stories.contains(where: { $0.isNewTestament }) {
+                                storyRow("New Testament", stories: stories.filter { $0.isNewTestament })
+                            }
                         }
                     }
                     .padding(.vertical, 18)
@@ -291,24 +249,6 @@ private struct ShortsLibraryView: View {
         .padding(.horizontal, 22)
     }
 
-    private var introduction: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label("THE STORIES OF SCRIPTURE", systemImage: "play.rectangle")
-                .font(.caption2.weight(.semibold)).tracking(1.5)
-                .foregroundStyle(AppStyle.bronze)
-            Text("Extraordinary stories.\nA deeper understanding.")
-                .font(.system(.title, design: .serif).weight(.medium))
-                .fixedSize(horizontal: false, vertical: true)
-            Text("Explore the stories coming to Stillword.")
-                .font(.subheadline).foregroundStyle(.secondary)
-        }
-        .padding(24)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppStyle.paper, in: RoundedRectangle(cornerRadius: 26))
-        .overlay(RoundedRectangle(cornerRadius: 26).stroke(AppStyle.border))
-        .padding(.horizontal, 22)
-    }
-
     private func storyRow(_ title: String, stories: [ShortStory]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(title).font(.title3.weight(.semibold)).padding(.horizontal, 22)
@@ -365,20 +305,37 @@ private struct ShortsLibraryView: View {
     }
 
     private func poster(_ story: ShortStory, episode: Int? = nil) -> some View {
-        ZStack {
+        let episodeCover = episode.flatMap { number in
+            story.episodes.indices.contains(number - 1) ? story.episodes[number - 1].coverURL : nil
+        }
+        let cover = episodeCover ?? story.coverURL
+        return ZStack {
             LinearGradient(colors: [story.color.opacity(0.65), Color(red: 0.08, green: 0.10, blue: 0.13)], startPoint: .topLeading, endPoint: .bottomTrailing)
             Circle().fill(story.color.opacity(0.4)).frame(width: 120, height: 120).blur(radius: 35).offset(x: 35, y: -40)
-            if let cover = story.coverURL {
-                AsyncImage(url: cover) { image in image.resizable().scaledToFill() } placeholder: { Color.clear }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity).clipped()
+            if let cover {
+                GeometryReader { area in
+                    AsyncImage(url: cover) { phase in
+                        switch phase {
+                        case .success(let image):
+                            image.resizable().scaledToFill()
+                        case .empty:
+                            Color.clear.overlay { ProgressView().tint(.white) }
+                        default:
+                            Color.clear
+                        }
+                    }
+                    .frame(width: area.size.width, height: area.size.height).clipped()
+                }
                 LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .top, endPoint: .bottom)
             }
             VStack(spacing: 16) {
                 Text(episode.map { "EPISODE \($0)" } ?? "BIBLE STORIES")
                     .font(.system(size: 8, weight: .semibold)).tracking(2)
                 Spacer(minLength: 0)
-                Image(systemName: story.symbol).font(.system(size: 38, weight: .ultraLight))
-                    .accessibilityHidden(true)
+                if cover == nil {
+                    Image(systemName: story.symbol).font(.system(size: 38, weight: .ultraLight))
+                        .accessibilityHidden(true)
+                }
                 Spacer(minLength: 0)
                 Text(story.title.uppercased())
                     .font(.system(.subheadline, design: .serif).weight(.semibold))
