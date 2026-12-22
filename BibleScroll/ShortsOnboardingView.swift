@@ -109,7 +109,12 @@ private struct ShortsOnboardingView: View {
     private var foreground = true
 
     init() {
-        guard let url = Bundle.main.url(forResource: "onboarding-music", withExtension: "mp3") else { return }
+        // Prefer the supplied Anima Christi recording; retain the existing music as fallback.
+        let animaChristi = ["mp3", "m4a", "wav"].compactMap {
+            Bundle.main.url(forResource: "anima-christi", withExtension: $0)
+        }.first
+        guard let url = animaChristi
+            ?? Bundle.main.url(forResource: "onboarding-music", withExtension: "mp3") else { return }
         player = try? AVAudioPlayer(contentsOf: url)
         player?.numberOfLoops = -1
         player?.volume = 0
@@ -163,7 +168,7 @@ private struct OnboardingSoundButton: View {
     private var revealed = false
 
     init() {
-        // Replace this temporary Scripture demo by adding onboarding-shorts.mp4.
+        // Bundled opening trailer; retain the Scripture demo as a missing-resource fallback.
         let url = Bundle.main.url(forResource: "onboarding-shorts", withExtension: "mp4")
             ?? Bundle.main.url(forResource: "onboarding-scripture", withExtension: "mp4")
         player.isMuted = false

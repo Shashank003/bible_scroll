@@ -25,6 +25,30 @@
       ]
     },
     {
+      "id": "adam-and-eve",
+      "title": "Adam & Eve",
+      "reference": "Genesis 2–3",
+      "symbol": "leaf",
+      "isNewTestament": false,
+      "episodes": [
+        {
+          "id": "adam-and-eve-1",
+          "title": "The Garden of Eden",
+          "videoURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/5e80627747569fd5b4b62b974d14b7a6/manifest/video.m3u8"
+        },
+        {
+          "id": "adam-and-eve-2",
+          "title": "The Serpent’s Temptation",
+          "videoURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/63e23a1d8057311a78b5c1a26e63a9dd/manifest/video.m3u8"
+        },
+        {
+          "id": "adam-and-eve-3",
+          "title": "The Fall of Mankind",
+          "videoURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/efe39bb8ed0261f3da569388bac1cc10/manifest/video.m3u8"
+        }
+      ]
+    },
+    {
       "id": "noah",
       "title": "Noah’s Ark",
       "reference": "Genesis 6–9",

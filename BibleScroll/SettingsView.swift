@@ -85,7 +85,8 @@ struct SettingsView: View {
                         Link("KJV source and copyright information", destination: URL(string: "https://ebible.org/eng-kjv2006/copr.htm")!)
                         Text("Onboarding music")
                             .font(.headline)
-                        Text("“Clean Soul” by Kevin MacLeod (incompetech.com), licensed under Creative Commons Attribution 4.0 International. Playback volume is reduced and the recording repeats during onboarding.")
+                        Text("“Anima Christi” — music by Marco Frisina. The recording repeats during onboarding. Composition and recording rights remain with their respective owners.")
+                        Text("Fallback music: “Clean Soul” by Kevin MacLeod (incompetech.com), licensed under Creative Commons Attribution 4.0 International. The recording repeats during onboarding.")
                         Link("Music source", destination: URL(string: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300033")!)
                         Link("Creative Commons Attribution 4.0 license", destination: URL(string: "https://creativecommons.org/licenses/by/4.0/")!)
                     }

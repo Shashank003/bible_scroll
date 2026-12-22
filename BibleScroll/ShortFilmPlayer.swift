@@ -8,6 +8,8 @@ import Combine
     @Published var failed = false
     @Published var waiting = true
     private var observation: NSKeyValueObservation?
+    private var bufferingObservation: NSKeyValueObservation?
+    private var started = false
     private var clock: Any?
     private var ended: NSObjectProtocol?
     private let key: String
@@ -18,6 +20,14 @@ import Combine
         self.url = url
         self.episodeID = episodeID
         key = "shorts.position.\(episodeID)"
+        player.automaticallyWaitsToMinimizeStalling = true
+        bufferingObservation = player.observe(\.timeControlStatus, options: [.new]) { [weak self] player, _ in
+            let buffering = player.timeControlStatus == .waitingToPlayAtSpecifiedRate
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.waiting = !self.failed && (buffering || self.player.currentItem?.status == .unknown)
+            }
+        }
         clock = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 2, preferredTimescale: 600), queue: .main) { [weak self] _ in
             Task { @MainActor [weak self] in self?.savePosition() }
         }
@@ -31,7 +41,14 @@ import Combine
         }
     }
 
+    func startIfNeeded() {
+        guard !started else { return }
+        start()
+    }
+
     func start() {
+        started = true
+        observation = nil
         failed = false
         waiting = true
         let item = AVPlayerItem(url: url)
@@ -41,7 +58,7 @@ import Combine
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.failed = status == .failed
-                self.waiting = status == .unknown
+                self.waiting = !self.failed && (status == .unknown || self.player.timeControlStatus == .waitingToPlayAtSpecifiedRate)
             }
         }
         let seconds = UserDefaults.standard.double(forKey: key)
@@ -80,26 +97,89 @@ struct ShortFilmPlayer: View {
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                Color.black.ignoresSafeArea()
-                VideoPlayer(player: playback.player)
-                if playback.waiting { ProgressView("Preparing your film…").tint(.white).foregroundStyle(.white) }
-                if playback.failed {
-                    VStack(spacing: 16) {
-                        Image(systemName: "wifi.exclamationmark").font(.largeTitle)
-                        Text("Unable to play this story").font(.headline)
-                        Text("Check your internet connection and try again.").multilineTextAlignment(.center)
-                        Button("Try again") { playback.start() }.buttonStyle(.borderedProminent)
+            GeometryReader { area in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 22) {
+                        playerSurface
+                            .frame(width: area.size.width, height: min(area.size.width * 9 / 16, area.size.height))
+                        VStack(alignment: .leading, spacing: 10) {
+                            Label("STILLWORD SHORTS", systemImage: "film")
+                                .font(.caption.weight(.semibold)).tracking(1.5)
+                                .foregroundStyle(Color(red: 0.91, green: 0.66, blue: 0.28))
+                            Text(title)
+                                .font(.system(.title2, design: .rounded).bold())
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text("Use the player controls to pause, seek, or watch full screen.")
+                                .font(.subheadline).foregroundStyle(.white.opacity(0.65))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.horizontal, 22).padding(.bottom, 24)
                     }
-                    .padding(28).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24)).padding(24)
                 }
+                .scrollIndicators(.hidden)
             }
-            .navigationTitle(title)
+            .background(Color(red: 0.035, green: 0.04, blue: 0.05).ignoresSafeArea())
+            .foregroundStyle(.white)
+            .navigationTitle("Now playing")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbarBackground(.black, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
         }
-        .onAppear { playback.start() }
+        .preferredColorScheme(.dark)
+        .tint(.white)
+        .onAppear { playback.startIfNeeded() }
         .onDisappear { playback.stop() }
         .onChange(of: scenePhase) { _, phase in if phase != .active { playback.stop() } }
+    }
+
+    private var playerSurface: some View {
+        ZStack {
+            Color.black
+            ShortNativePlayer(player: playback.player)
+            if playback.waiting && !playback.failed {
+                ProgressView("Loading video…")
+                    .font(.caption).tint(.white).foregroundStyle(.white)
+                    .padding(16).background(.black.opacity(0.65), in: RoundedRectangle(cornerRadius: 14))
+                    .allowsHitTesting(false)
+            }
+            if playback.failed {
+                VStack(spacing: 12) {
+                    Image(systemName: "wifi.exclamationmark").font(.title2)
+                    Text("Unable to play this story").font(.headline)
+                    Text("Check your connection and try again.")
+                        .font(.caption).multilineTextAlignment(.center)
+                    Button("Try again") { playback.start() }
+                        .buttonStyle(.borderedProminent).tint(.white).foregroundStyle(.black)
+                }
+                .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.black.opacity(0.9))
+            }
+        }
+        .clipped()
+        .accessibilityIdentifier("shorts.videoPlayer")
+    }
+}
+
+/// Native transport, scrubbing, captions, AirPlay and full-screen controls.
+/// Aspect-fit preserves the entire film, including videos with a different ratio.
+private struct ShortNativePlayer: UIViewControllerRepresentable {
+    let player: AVPlayer
+
+    func makeUIViewController(context: Context) -> AVPlayerViewController {
+        let controller = AVPlayerViewController()
+        controller.player = player
+        controller.videoGravity = .resizeAspect
+        controller.showsPlaybackControls = true
+        controller.allowsPictureInPicturePlayback = false
+        return controller
+    }
+
+    func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {
+        if controller.player !== player { controller.player = player }
+    }
+
+    static func dismantleUIViewController(_ controller: AVPlayerViewController, coordinator: ()) {
+        controller.player = nil
     }
 }
