@@ -1,23 +1,8 @@
 import SwiftUI
 import AVKit
 
-private struct ShortEpisode: Decodable, Identifiable {
-    let id: String
-    let title: String
-    let videoURL: URL?
-    let coverURL: URL?
-}
-
-private struct ShortStory: Decodable, Identifiable {
-    let id: String
-    let title: String
-    let reference: String
-    let symbol: String
-    let isNewTestament: Bool
-    let episodes: [ShortEpisode]
-    let coverURL: URL?
+private extension ShortStory {
     var color: Color { isNewTestament ? .teal : .brown }
-    var available: Bool { episodes.contains { $0.videoURL != nil } }
 }
 
 private struct ShortsCatalog: Decodable {
@@ -38,12 +23,11 @@ private struct ShortsLibraryView: View {
     @ObservedObject private var history = ShortsWatchHistory.shared
     @State private var featuredIDs: [String] = []
     @State private var featuredID: String?
-    @State private var storyByStory = false
     @State private var stories: [ShortStory] = []
     @State private var loading = false
     @State private var failed = false
     @State private var failureMessage = "Bible stories couldn’t be loaded. Please try again."
-    @State private var playing: ShortEpisode?
+    @State private var playing: ShortsFeedSelection?
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -67,16 +51,7 @@ private struct ShortsLibraryView: View {
                             ContentUnavailableView("Stories are on their way", systemImage: "play.rectangle",
                                 description: Text("New Bible stories will appear here when published."))
                         }
-                        if storyByStory {
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text("Story by story").font(.title2.bold())
-                                Text("Each story, with every episode in order.")
-                                    .font(.subheadline).foregroundStyle(.secondary)
-                            }
-                            ForEach(stories) { story in
-                                episodeRow(story)
-                            }
-                        } else {
+                        if !stories.isEmpty {
                             featuredCarousel
                             continueWatching
                             if stories.contains(where: { !$0.isNewTestament }) {
@@ -84,6 +59,18 @@ private struct ShortsLibraryView: View {
                             }
                             if stories.contains(where: { $0.isNewTestament }) {
                                 storyRow("New Testament", stories: stories.filter { $0.isNewTestament })
+                            }
+                            VStack(alignment: .leading, spacing: 7) {
+                                Text("Story by story")
+                                    .font(.system(.largeTitle, design: .rounded).bold())
+                                    .accessibilityAddTraits(.isHeader)
+                                Text("Each story, with every episode in order.")
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                            }
+                            .padding(.horizontal, 22)
+                            .padding(.top, 8)
+                            ForEach(stories) { story in
+                                episodeRow(story)
                             }
                         }
                     }
@@ -102,8 +89,8 @@ private struct ShortsLibraryView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await loadCatalog() } }
         }
-        .sheet(item: $playing) { episode in
-            if let url = episode.videoURL { ShortFilmPlayer(episodeID: episode.id, title: episode.title, url: url) }
+        .fullScreenCover(item: $playing) { selection in
+            ShortsFeedPlayer(stories: selection.stories, selection: selection)
         }
     }
 
@@ -126,7 +113,8 @@ private struct ShortsLibraryView: View {
             guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
             let catalog = try JSONDecoder().decode(ShortsCatalog.self, from: data)
             guard Set(catalog.stories.map(\.id)).count == catalog.stories.count else { throw URLError(.cannotParseResponse) }
-            stories = catalog.stories
+            // Publish only stories with an episode that can actually be watched.
+            stories = catalog.stories.filter(\.available)
             if featuredIDs.isEmpty || Set(featuredIDs) != Set(stories.map(\.id)) { shuffleFeatured() }
             failed = false
         } catch is CancellationError {
@@ -157,7 +145,7 @@ private struct ShortsLibraryView: View {
                 HStack(spacing: 12) {
                     ForEach(featuredIDs, id: \.self) { id in
                         if let story = stories.first(where: { $0.id == id }) {
-                            NavigationLink { storyDetail(story) } label: {
+                            Button { play(story) } label: {
                                 poster(story)
                                     .frame(height: 330)
                                     .containerRelativeFrame(.horizontal, count: 1, spacing: 12)
@@ -204,9 +192,10 @@ private struct ShortsLibraryView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: 14) {
                         ForEach(items, id: \.0.id) { entry, story, episode in
-                            Button { playing = episode } label: {
+                            Button { play(story, episodeID: episode.id, resume: true) } label: {
                                 VStack(alignment: .leading, spacing: 8) {
-                                    poster(story).frame(width: 132, height: 172)
+                                    poster(story, episode: story.episodes.firstIndex(where: { $0.id == episode.id }).map { $0 + 1 })
+                                        .frame(width: 132, height: 172)
                                         .overlay(alignment: .bottomLeading) {
                                             Image(systemName: "play.fill")
                                                 .font(.caption).foregroundStyle(.white)
@@ -240,11 +229,7 @@ private struct ShortsLibraryView: View {
             Text("Watch the Bible, story by story.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-            Picker("Browse shorts", selection: $storyByStory) {
-                Text("Browse").tag(false)
-                Text("Story by story").tag(true)
-            }
-            .pickerStyle(.segmented)
+
         }
         .padding(.horizontal, 22)
     }
@@ -255,9 +240,7 @@ private struct ShortsLibraryView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 14) {
                     ForEach(stories) { story in
-                        NavigationLink {
-                            storyDetail(story)
-                        } label: {
+                        Button { play(story) } label: {
                             posterCard(story, subtitle: story.reference)
                         }
                         .buttonStyle(.plain)
@@ -277,9 +260,7 @@ private struct ShortsLibraryView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 14) {
                     ForEach(Array(story.episodes.enumerated()), id: \.offset) { index, episode in
-                        NavigationLink {
-                            storyDetail(story)
-                        } label: {
+                        Button { play(story) } label: {
                             posterCard(story, subtitle: episode.title, episode: index + 1)
                         }
                         .buttonStyle(.plain)
@@ -350,43 +331,8 @@ private struct ShortsLibraryView: View {
         .shadow(color: AppStyle.shadow, radius: 8, y: 4)
     }
 
-    private func storyDetail(_ story: ShortStory) -> some View {
-        ScrollView {
-            VStack(spacing: 22) {
-                poster(story).frame(width: 190, height: 270)
-                Text(story.title).font(.system(.largeTitle, design: .serif)).multilineTextAlignment(.center)
-                Text(story.reference).font(.subheadline).foregroundStyle(AppStyle.bronze)
-                Text(story.available ? "Choose an episode to watch. Internet required." : "This story is coming soon.")
-                    .font(.body).foregroundStyle(.secondary)
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(story.episodes.enumerated()), id: \.offset) { index, title in
-                        Button {
-                            if title.videoURL != nil { playing = title }
-                        } label: {
-                        HStack(spacing: 14) {
-                            Text(String(format: "%02d", index + 1))
-                                .font(.caption.monospacedDigit()).foregroundStyle(AppStyle.bronze)
-                            Text(title.title).font(.subheadline)
-                            Spacer()
-                            Image(systemName: title.videoURL == nil ? "clock" : "play.circle.fill").foregroundStyle(AppStyle.bronze)
-                        }
-                        .padding(18)
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(title.videoURL == nil)
-                        if index < story.episodes.count - 1 { Divider().padding(.horizontal, 18) }
-                    }
-                }
-                .background(AppStyle.surface, in: RoundedRectangle(cornerRadius: 22))
-            }
-            .padding(24)
-            .frame(maxWidth: 560)
-            .frame(maxWidth: .infinity)
-        }
-        .background(AppStyle.canvas.ignoresSafeArea())
-        .foregroundStyle(AppStyle.ink)
-        .navigationTitle("Bible stories")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
+    private func play(_ story: ShortStory, episodeID: String? = nil, resume: Bool = false) {
+        guard let episode = story.episodes.first(where: { $0.videoURL != nil && (episodeID == nil || $0.id == episodeID) }) else { return }
+        playing = ShortsFeedSelection(storyID: story.id, episodeID: episode.id, resume: resume, stories: stories)
     }
 }

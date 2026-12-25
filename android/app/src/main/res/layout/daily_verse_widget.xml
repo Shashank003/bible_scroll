@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="20dp" android:background="@drawable/widget_background">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="STILLWORD · VERSE OF THE DAY"
+        android:textSize="10sp" android:textColor="#875632" android:letterSpacing="0.1" />
+    <TextView android:id="@+id/widget_reference" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:text="Psalms 46:10 · KJV" android:textColor="#382A20" android:textSize="16sp" android:textStyle="bold" />
+    <TextView android:id="@+id/widget_verse" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="8dp" android:text="Be still, and know that I am God." android:textColor="#382A20"
+        android:textSize="18sp" android:fontFamily="serif" android:maxLines="6" android:ellipsize="end" />
+</LinearLayout>

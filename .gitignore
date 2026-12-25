@@ -6,3 +6,8 @@ backend/.env
 backend/__pycache__/
 Config/Backend.local.xcconfig
 Config/Backend.release.local.xcconfig
+
+backend/runtime/
+
+# Local Android AI backend app token
+android/backend.local.properties

@@ -20,3 +20,9 @@ All three Adam & Eve episodes now have Cloudflare Stream HLS playback links: The
 ## Thumbnails
 
 Stories and episodes support optional `coverURL` values. Adam & Eve uses Cloudflare-generated JPEG thumbnails, including a separate frame from each episode. The app displays episode covers with the story cover as a fallback. Cloudflare thumbnail URLs were verified as accessible on December 22, 2026. The live Railway endpoint was still serving the old placeholder catalog at that check; deploy the updated backend catalog before testing.
+
+## Episode feed
+
+Tapping a story cover opens episode 1 full screen. Continue Watching resumes its saved episode and timestamp. Swipe vertically to move one episode at a time. The backend catalog determines series order, and a series rating screen separates the last episode from the next series. When no further series is published, the feed shows an end-of-library message. A rating is optional; if submitted, it is saved through `/v1/shorts/ratings` and is never used for recommendations or public scores. See backend/README.md for persistent volume setup.
+
+Videos retain their original aspect ratio without cropping. 16:9 films remain supported; produce 9:16 films for full-height portrait playback.

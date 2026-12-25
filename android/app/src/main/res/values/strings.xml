@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Stillword</string>
+    <string name="daily_verse_widget_description">Daily Scripture from the KJV Bible. Tap to read the full verse.</string>
+</resources>

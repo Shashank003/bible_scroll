@@ -1,0 +1,37 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Generated outputs and local tooling caches (all modules)
+**/build/
+.kotlin/
+.idea/
+captures/
+*.apk
+*.aab
+*.apks
+*.hprof
+
+# Local credentials and release signing
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+keystore.properties
+key.properties
+signing.properties
+secrets.properties
+gradle.local.properties

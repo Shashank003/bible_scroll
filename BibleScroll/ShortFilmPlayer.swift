@@ -10,6 +10,7 @@ import Combine
     private var observation: NSKeyValueObservation?
     private var bufferingObservation: NSKeyValueObservation?
     private var started = false
+    var isFullScreen = false
     private var clock: Any?
     private var ended: NSObjectProtocol?
     private let key: String
@@ -70,6 +71,12 @@ import Combine
 
     func stop() { savePosition(); player.pause() }
 
+    func screenDisappeared() {
+        // AVKit covers the inline screen when it presents its full-screen player.
+        guard !isFullScreen else { return }
+        stop()
+    }
+
     private func savePosition() {
         let seconds = player.currentTime().seconds
         let duration = player.currentItem?.duration.seconds ?? .nan
@@ -129,14 +136,17 @@ struct ShortFilmPlayer: View {
         .preferredColorScheme(.dark)
         .tint(.white)
         .onAppear { playback.startIfNeeded() }
-        .onDisappear { playback.stop() }
-        .onChange(of: scenePhase) { _, phase in if phase != .active { playback.stop() } }
+        .onDisappear { playback.screenDisappeared() }
+        .onChange(of: scenePhase) { _, phase in
+            // Transient inactivity during presentation isn't an app exit.
+            if phase == .background { playback.stop() }
+        }
     }
 
     private var playerSurface: some View {
         ZStack {
             Color.black
-            ShortNativePlayer(player: playback.player)
+            ShortNativePlayer(playback: playback)
             if playback.waiting && !playback.failed {
                 ProgressView("Loading video…")
                     .font(.caption).tint(.white).foregroundStyle(.white)
@@ -164,11 +174,14 @@ struct ShortFilmPlayer: View {
 /// Native transport, scrubbing, captions, AirPlay and full-screen controls.
 /// Aspect-fit preserves the entire film, including videos with a different ratio.
 private struct ShortNativePlayer: UIViewControllerRepresentable {
-    let player: AVPlayer
+    let playback: ShortPlayback
+
+    func makeCoordinator() -> Coordinator { Coordinator(playback: playback) }
 
     func makeUIViewController(context: Context) -> AVPlayerViewController {
         let controller = AVPlayerViewController()
-        controller.player = player
+        controller.player = playback.player
+        controller.delegate = context.coordinator
         controller.videoGravity = .resizeAspect
         controller.showsPlaybackControls = true
         controller.allowsPictureInPicturePlayback = false
@@ -176,10 +189,46 @@ private struct ShortNativePlayer: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {
-        if controller.player !== player { controller.player = player }
+        if controller.player !== playback.player { controller.player = playback.player }
     }
 
-    static func dismantleUIViewController(_ controller: AVPlayerViewController, coordinator: ()) {
+    static func dismantleUIViewController(_ controller: AVPlayerViewController, coordinator: Coordinator) {
+        coordinator.playback.stop()
+        controller.delegate = nil
         controller.player = nil
+    }
+
+    @MainActor final class Coordinator: NSObject, @preconcurrency AVPlayerViewControllerDelegate {
+        let playback: ShortPlayback
+
+        init(playback: ShortPlayback) { self.playback = playback }
+
+        func playerViewController(_ playerViewController: AVPlayerViewController,
+                                  willBeginFullScreenPresentationWithAnimationCoordinator coordinator: UIViewControllerTransitionCoordinator) {
+            playback.isFullScreen = true
+            preservePlayback(during: coordinator)
+            coordinator.animate(alongsideTransition: nil) { [weak self] context in
+                if context.isCancelled { self?.playback.isFullScreen = false }
+            }
+        }
+
+        func playerViewController(_ playerViewController: AVPlayerViewController,
+                                  willEndFullScreenPresentationWithAnimationCoordinator coordinator: UIViewControllerTransitionCoordinator) {
+            preservePlayback(during: coordinator)
+            coordinator.animate(alongsideTransition: nil) { [weak self] context in
+                self?.playback.isFullScreen = context.isCancelled
+            }
+        }
+
+        private func preservePlayback(during coordinator: UIViewControllerTransitionCoordinator) {
+            let player = playback.player
+            let wasPlaying = player.rate > 0 || player.timeControlStatus == .waitingToPlayAtSpecifiedRate
+            coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+                guard let self else { return }
+                guard wasPlaying, UIApplication.shared.applicationState == .active,
+                      !self.playback.failed else { return }
+                player.play()
+            }
+        }
     }
 }

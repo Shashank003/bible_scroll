@@ -50,3 +50,11 @@ The first grants app access only in DEBUG builds, without modifying RevenueCat e
 Set `AI_BACKEND_URL` to the Railway HTTPS URL and `AI_BACKEND_DEMO_TOKEN` to the same value as Railway's `DEMO_API_TOKEN` in ignored `Config/Backend.release.local.xcconfig`. Debug builds use `Config/Backend.local.xcconfig`. Both builds send the shared token. The Gemini key stays on the server. Release builds require HTTPS and retain no development paywall bypass. No cloud sync is required.
 
 When updating bundled Bible text, copy the matching iOS JSON files into `backend/data/` as well. These are server copies of the same public Bible datasets.
+
+## Shorts series ratings
+
+`POST /v1/shorts/ratings` accepts JSON containing `storyID`, `rating` (integer 1–5), and `feedbackID` (UUID generated on the device). It stores private feedback only; ratings do not change ranking, recommendations or displayed review scores. Repeated submissions with the same feedback ID update its rating. No Apple Account, email or Screen Time data is submitted.
+
+In Railway, attach a **Volume** to the backend service with mount path `/data`. Set `SHORTS_RATINGS_DIR=/data` (also the Docker default). Keep one replica for this SQLite deployment. The entrypoint prepares volume permissions and runs the server as nobody. Do not put the database inside `backend/data`, which contains the read-only catalog and Bible resources. Without a volume, container-local ratings will be lost on redeploy. Back up the volume before destructive service changes.
+
+For local development use `SHORTS_RATINGS_DIR=./backend/runtime` or omit it in development. Production requests return 503 if no storage directory is configured. The app shows an error and retry when a rating has not been saved. Only successful server acknowledgements show the thank-you message. The route uses the same public, account-free model as the Shorts catalog.

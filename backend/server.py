@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 import re
 import threading
 import time
+import sqlite3
+from shorts_ratings import save_rating
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import Request, urlopen
 from urllib.parse import urlparse
@@ -137,6 +139,19 @@ class Handler(BaseHTTPRequestHandler):
                      {'status': 'ok', 'mode': APP_ENV} if self.path == '/health' else {'error': 'not_found'})
 
     def do_POST(self):
+        if self.path == '/v1/shorts/ratings':
+            try:
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length <= 1024:
+                    raise ValueError('Invalid body')
+                body = json.loads(self.rfile.read(length))
+                stories = {story['id'] for story in shorts_catalog()['stories']}
+                save_rating(body, stories)
+                return self.respond(200, {'saved': True})
+            except (ValueError, KeyError, TypeError):
+                return self.respond(400, {'error': 'invalid_rating'})
+            except (OSError, sqlite3.Error):
+                return self.respond(503, {'error': 'ratings_unavailable'})
         if self.path != '/v1/analysis':
             return self.respond(404, {'error': 'not_found'})
         if not hmac.compare_digest(self.headers.get('Authorization', ''), f'Bearer {TOKEN}'):

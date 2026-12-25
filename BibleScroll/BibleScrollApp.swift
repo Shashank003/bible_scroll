@@ -3,6 +3,7 @@ import Combine
 
 @main
 struct BibleScrollApp: App {
+    @UIApplicationDelegateAdaptor(AppOrientationDelegate.self) private var orientationDelegate
     var body: some Scene {
         WindowGroup {
             AppEntryView()

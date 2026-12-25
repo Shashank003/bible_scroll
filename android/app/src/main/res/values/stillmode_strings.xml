@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stillmode_accessibility_label">Stillword Stillmode</string>
+    <string name="stillmode_accessibility_description">Detects when selected apps open and shows a pause screen until your daily prayer is complete.</string>
+</resources>
