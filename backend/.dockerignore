@@ -1,6 +1,9 @@
 *
 !Dockerfile
 !server.py
+!shorts_ratings.py
+!start.py
 !data/
 !data/kjv.json
 !data/web.json
+!data/shorts.json
