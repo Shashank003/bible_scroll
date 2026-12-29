@@ -1,3 +1,48 @@
 {
-  "stories": []
+  "stories": [
+    {
+      "id": "tower-of-babel",
+      "title": "The Tower of Babel",
+      "reference": "Genesis 11:1–9",
+      "symbol": "building.columns",
+      "isNewTestament": false,
+      "coverURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/f36181283e4be37bfb803a70a474e044/thumbnails/thumbnail.jpg",
+      "episodes": [
+        {
+          "id": "tower-of-babel-1",
+          "title": "One Tongue",
+          "videoURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/f36181283e4be37bfb803a70a474e044/manifest/video.m3u8",
+          "coverURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/f36181283e4be37bfb803a70a474e044/thumbnails/thumbnail.jpg"
+        },
+        {
+          "id": "tower-of-babel-2",
+          "title": "The Scattering",
+          "videoURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/601ddc322bd9f9f7e9d7ffcf72a0b52a/manifest/video.m3u8",
+          "coverURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/601ddc322bd9f9f7e9d7ffcf72a0b52a/thumbnails/thumbnail.jpg"
+        }
+      ]
+    },
+    {
+      "id": "judas",
+      "title": "Judas",
+      "reference": "Matthew 26–27",
+      "symbol": "book.closed",
+      "isNewTestament": true,
+      "coverURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/ee2c5c23873cb61e54d40b9acd50ee3f/thumbnails/thumbnail.jpg",
+      "episodes": [
+        {
+          "id": "judas-1",
+          "title": "The Betrayal",
+          "videoURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/ee2c5c23873cb61e54d40b9acd50ee3f/manifest/video.m3u8",
+          "coverURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/ee2c5c23873cb61e54d40b9acd50ee3f/thumbnails/thumbnail.jpg"
+        },
+        {
+          "id": "judas-2",
+          "title": "The Reckoning",
+          "videoURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/1be1dbb49875b9d59bdbc0c4e58eab4c/manifest/video.m3u8",
+          "coverURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/1be1dbb49875b9d59bdbc0c4e58eab4c/thumbnails/thumbnail.jpg"
+        }
+      ]
+    }
+  ]
 }
