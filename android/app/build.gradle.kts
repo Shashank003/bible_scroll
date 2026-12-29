@@ -62,6 +62,10 @@ android {
 }
 
 dependencies {
+    val media3Version = "1.9.4"
+    implementation("androidx.media3:media3-exoplayer:$media3Version")
+    implementation("androidx.media3:media3-exoplayer-hls:$media3Version")
+    implementation("androidx.media3:media3-ui:$media3Version")
     implementation("com.android.billingclient:billing:8.3.0")
     implementation(libs.revenuecat.purchases)
     implementation(platform(libs.androidx.compose.bom))

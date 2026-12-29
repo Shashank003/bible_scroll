@@ -7,6 +7,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
@@ -33,6 +34,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -53,7 +57,8 @@ internal fun AndroidStillmode(prefs:SharedPreferences) {
     var prayers by remember {mutableStateOf<List<DailyPrayer>>(emptyList())}
     var failed by remember {mutableStateOf(false)}
     var today by remember {mutableStateOf(readingDate())}
-    var done by remember {mutableStateOf(prefs.getString("prayer.completed",null)==today)}
+    var completedDate by remember { mutableStateOf(prefs.getString("prayer.completed", null)) }
+    val done = completedDate == today
     var praying by rememberSaveable {mutableStateOf(false)}
     var step by rememberSaveable {mutableIntStateOf(0)}
     var connected by remember { mutableStateOf(stillmodeConnected(context)) }
@@ -63,13 +68,27 @@ internal fun AndroidStillmode(prefs:SharedPreferences) {
     var showDisclosure by rememberSaveable { mutableStateOf(false) }
     var choosingApps by rememberSaveable { mutableStateOf(false) }
     var awaitingAccessibility by rememberSaveable { mutableStateOf(false) }
+    val openSetupGuide: () -> Unit = {
+        awaitingAccessibility = true
+        context.startActivity(Intent(context, StillmodeSetupGuideActivity::class.java))
+    }
+    fun refreshDate() {
+        val date = readingDate()
+        if (date != today) {
+            today = date
+            praying = false
+            step = 0
+        }
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        refreshDate()
         connected = stillmodeConnected(context)
+        completedDate = prefs.getString("prayer.completed", null)
         blocking = prefs.getBoolean(StillmodeEnabledKey, false)
         if (awaitingAccessibility) {
             awaitingAccessibility = false
             StillmodeSetupGuideActivity.closeFloatingGuide()
-            if (connected) {
+            if (connected && selectedApps.isEmpty()) {
                 choosingApps = true
             }
         }
@@ -80,10 +99,24 @@ internal fun AndroidStillmode(prefs:SharedPreferences) {
             (0 until json.length()).map {i->val d=json.getJSONObject(i);DailyPrayer(d.getString("theme"),d.getString("reference"),d.getString("scripture"),d.getString("prayer"),d.getString("reflection"))}
         }} catch(c:kotlinx.coroutines.CancellationException) {throw c} catch(_:Exception) {failed=true}
     }
-    LaunchedEffect(Unit) {while(true) {delay(30_000);val date=readingDate();if(date!=today) {today=date;done=false;praying=false;step=0}}}
+    LaunchedEffect(today) {
+        while (true) {
+            val midnight = Calendar.getInstance().apply {
+                add(Calendar.DAY_OF_MONTH, 1)
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            delay((midnight.timeInMillis - System.currentTimeMillis()).coerceIn(1L, 30_000L))
+            refreshDate()
+        }
+    }
     val date=GregorianCalendar()
     val prayer=prayers.getOrNull(prayerIndex(date,prayers.size))
     val canPray = connected && consent && blocking && selectedApps.isNotEmpty()
+    val needsReconnect = consent && !connected
+    val pausedCount = if (canPray && !done) selectedApps.size else 0
     LaunchedEffect(canPray) {
         if (!canPray) {
             praying = false
@@ -112,6 +145,34 @@ internal fun AndroidStillmode(prefs:SharedPreferences) {
                     lineHeight = 18.sp, color = ReaderMuted)
             }
         }
+        HomeCard {
+            HomeEyebrow("STILLMODE STATUS")
+            Text(when {
+                needsReconnect -> "Accessibility disconnected"
+                canPray && pausedCount == 1 -> "1 app paused"
+                canPray && pausedCount > 1 -> "$pausedCount apps paused"
+                canPray -> "Your apps are available"
+                else -> "Set up Stillmode"
+            }, fontFamily = FontFamily.Serif, fontSize = 21.sp, color = ReaderInk)
+            Text(when {
+                needsReconnect -> "Reconnect Android Accessibility to resume blocking your selected apps."
+                !connected || !consent -> "Connect Android Accessibility to pause apps like Instagram and TikTok until you finish your daily prayer."
+                !canPray -> "Choose the apps you want to block. Stillmode turns on when you save your selection."
+                done -> "Today’s prayer is complete. Blocking resumes at midnight, local time."
+                else -> "Today’s prayer is incomplete. Finish it to use your selected apps. Stillmode resets at midnight, local time."
+            }, color = ReaderMuted, fontSize = 14.sp, lineHeight = 22.sp)
+            when {
+                needsReconnect -> HomeButton("Reconnect", openSetupGuide)
+                !connected || !consent -> HomeButton("Connect Android Accessibility", { showDisclosure = true })
+                else -> HomeButton(if (canPray) "Edit apps · ${selectedApps.size}" else "Choose apps", {
+                    choosingApps = true
+                })
+            }
+            if (blocking) TextButton(onClick = {
+                prefs.edit().putBoolean(StillmodeEnabledKey, false).apply()
+                blocking = false
+            }) { Text("Turn off Stillmode", color = ReaderBrown) }
+        }
         if (canPray) HomeCard {
             Image(painterResource(R.drawable.paywall_sunrise), contentDescription = null,
                 modifier = Modifier.fillMaxWidth().aspectRatio(2.6f).clip(RoundedCornerShape(14.dp)),
@@ -128,28 +189,6 @@ internal fun AndroidStillmode(prefs:SharedPreferences) {
                 })
             }
         }
-        HomeCard {
-            Text(if (canPray) "Stillmode is on" else "Set up Stillmode",
-                fontFamily=FontFamily.Serif,fontSize=21.sp,color=ReaderInk)
-            Text(when {
-                !connected || !consent -> "Connect Android Accessibility to block distracting apps like Instagram and TikTok until you finish your daily prayer."
-                !canPray -> "Choose the apps you want to block. Stillmode turns on when you save your selection."
-                done -> "Prayer complete. Your selected apps are open for today."
-                else -> "Your selected apps are paused until you finish today’s prayer."
-            },color=ReaderMuted,fontSize=14.sp,lineHeight=22.sp)
-            if (!connected || !consent) {
-                HomeButton("Connect Android Accessibility", { showDisclosure = true })
-            } else {
-                HomeButton(if (!blocking) "Choose apps" else "Edit apps · ${selectedApps.size}", {
-                    choosingApps = true
-                })
-            }
-            if (blocking) TextButton(onClick = {
-                prefs.edit().putBoolean(StillmodeEnabledKey, false).apply()
-                blocking = false
-            }) { Text("Turn off Stillmode", color = ReaderBrown) }
-        }
-
     }
     if (showDisclosure) AlertDialog(
         onDismissRequest = { showDisclosure = false },
@@ -162,8 +201,7 @@ internal fun AndroidStillmode(prefs:SharedPreferences) {
             if (connected) {
                 choosingApps = true
             } else {
-                awaitingAccessibility = true
-                context.startActivity(Intent(context, StillmodeSetupGuideActivity::class.java))
+                openSetupGuide()
             }
         }) { Text("Agree and continue") } },
         dismissButton = { TextButton(onClick = { showDisclosure = false }) { Text("Not now") } }
@@ -235,16 +273,21 @@ internal fun AndroidStillmode(prefs:SharedPreferences) {
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     contentAlignment = Alignment.Center,
                     transitionSpec = {
-                        (fadeIn(tween(280, delayMillis = 70)) +
+                        val motion = if (targetState == 3) {
+                            scaleIn(tween(320), initialScale = 0.92f)
+                        } else {
                             slideInVertically(tween(320)) { height ->
                                 if (targetState > initialState) height / 16 else -height / 16
-                            }) togetherWith fadeOut(tween(110))
+                            }
+                        }
+                        (fadeIn(tween(280, delayMillis = 70)) + motion) togetherWith fadeOut(tween(110))
                     },
                     label = "Prayer step"
                 ) { page ->
                     Column(
                         Modifier.widthIn(max = 480.dp).fillMaxWidth().verticalScroll(rememberScrollState())
-                            .padding(horizontal = 28.dp, vertical = 20.dp),
+                            .padding(horizontal = 28.dp, vertical = 20.dp)
+                            .then(if (page == 3) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
@@ -259,15 +302,15 @@ internal fun AndroidStillmode(prefs:SharedPreferences) {
                                     1 -> AppIcon.Leaf
                                     2 -> AppIcon.Book
                                     else -> AppIcon.Check
-                                }, ReaderBrown, Modifier.size(27.dp))
+                                }, if (page == 3) Color(0xFF477647) else ReaderBrown, Modifier.size(27.dp))
                             }
                         }
-                        if (page == 0 || page == 3) HomeEyebrow(if (page == 0) "DAILY PRAYER" else "PRAYER COMPLETE")
+                        if (page == 0) HomeEyebrow("DAILY PRAYER")
                         Text(when (page) {
                             0 -> prayer.theme
                             1 -> "Today’s prayer"
                             2 -> "Take a moment to reflect"
-                            else -> "Your apps are open for today"
+                            else -> "Prayer complete"
                         }, color = ReaderInk, fontFamily = FontFamily.Serif, fontSize = 28.sp,
                             lineHeight = 34.sp, textAlign = TextAlign.Center)
                         if (page < 3) Surface(
@@ -294,18 +337,23 @@ internal fun AndroidStillmode(prefs:SharedPreferences) {
                             Text("Take a quiet moment to pray in your own words.", color = ReaderMuted,
                                 textAlign = TextAlign.Center, fontSize = 14.sp, lineHeight = 21.sp)
                         }
+                        if (page == 3) {
+                            Text("Your apps are available again until midnight.", color = ReaderMuted,
+                                textAlign = TextAlign.Center, fontSize = 15.sp, lineHeight = 22.sp)
+                        }
                     }
                 }
                 HomeButton(if (step == 3) "Done" else "Continue", {
                     if (step == 3) {
                         praying = false
+                    } else if (readingDate() != today) {
+                        refreshDate()
                     } else {
-                        step++
-                        if (step == 3) {
-                            today = readingDate()
-                            done = true
+                        if (step == 2) {
                             prefs.edit().putString("prayer.completed", today).apply()
+                            completedDate = today
                         }
+                        step++
                     }
                 }, Modifier.padding(horizontal = 24.dp, vertical = 16.dp))
             }

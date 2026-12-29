@@ -90,7 +90,7 @@ private struct ShortsLibraryView: View {
             if phase == .active { Task { await loadCatalog() } }
         }
         .fullScreenCover(item: $playing) { selection in
-            ShortsFeedPlayer(stories: selection.stories, selection: selection)
+            ShortsFeedPlayer(selection: selection)
         }
     }
 

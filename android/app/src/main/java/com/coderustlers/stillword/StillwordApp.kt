@@ -107,7 +107,7 @@ internal fun StillwordApp(openStillmode: Boolean, onStillmodeOpened: () -> Unit)
                 CircularProgressIndicator(Modifier.align(Alignment.Center),color=ReaderBrown)
                 if(loadingError) TextButton(onClick={retry++},modifier=Modifier.align(Alignment.BottomCenter)) { Text("Try again") }
             } else if(tab==MainTab.Stillmode) AndroidStillmode(prefs)
-            else ShortsComingSoon()
+            else AndroidShorts(prefs)
         }
         Surface(Modifier.fillMaxWidth().padding(start=12.dp, end=12.dp, top=6.dp, bottom=8.dp),
             shape = RoundedCornerShape(30.dp), color = ReaderSurface,
@@ -144,7 +144,7 @@ internal fun StillwordApp(openStillmode: Boolean, onStillmodeOpened: () -> Unit)
     }
 
 @Composable
-private fun ShortsComingSoon() {
+internal fun ShortsComingSoon() {
     val background = Brush.verticalGradient(listOf(ReaderCream, ReaderSoft, ReaderCream))
     Box(Modifier.fillMaxSize().background(background).padding(horizontal = 24.dp),
         contentAlignment = Alignment.Center) {

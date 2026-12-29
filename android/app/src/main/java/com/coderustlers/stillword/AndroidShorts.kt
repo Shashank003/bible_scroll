@@ -6,9 +6,14 @@ import android.content.SharedPreferences
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.net.Uri
-import android.view.ViewGroup
-import android.widget.VideoView
+import android.view.LayoutInflater
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -21,7 +26,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +52,7 @@ import java.util.UUID
 
 internal data class FilmEpisode(val id:String,val title:String,val videoURL:String,val coverURL:String?)
 internal data class FilmStory(val id:String,val title:String,val reference:String,val newTestament:Boolean,val coverURL:String?,val episodes:List<FilmEpisode>)
+private data class FilmSelection(val stories: List<FilmStory>, val episode: FilmEpisode, val resume: Boolean)
 private const val SHORTS_API="https://biblescrollbackend-production.up.railway.app/v1/shorts"
 private suspend fun shortsRequest(path:String="",body:JSONObject?=null):JSONObject=withContext(Dispatchers.IO) {
     val connection=URL(SHORTS_API+path).openConnection() as HttpURLConnection
@@ -75,18 +80,26 @@ internal fun AndroidShorts(prefs:SharedPreferences) {
     var failed by remember {mutableStateOf(false)}
     var loading by remember {mutableStateOf(true)}
     var attempt by remember {mutableIntStateOf(0)}
-    var selection by rememberSaveable {mutableStateOf<String?>(null)}
-    var resume by rememberSaveable {mutableStateOf(false)}
+    var selection by remember { mutableStateOf<FilmSelection?>(null) }
     var historyRevision by remember {mutableIntStateOf(0)}
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (!loading && selection == null) attempt++
+    }
     LaunchedEffect(attempt) {
         loading=true;failed=false
         try {stories=parseFilmCatalog(shortsRequest());featured=stories.shuffled()}
         catch(c:CancellationException) {throw c} catch(_:Exception) {failed=true}
         finally {loading=false}
     }
-    fun play(episode:FilmEpisode,continueWatching:Boolean=false) {resume=continueWatching;selection=episode.id}
+    fun play(episode: FilmEpisode, continueWatching: Boolean = false) {
+        selection = FilmSelection(stories, episode, continueWatching)
+    }
     val history=remember(stories,historyRevision) {stories.flatMap {s->s.episodes.map {s to it}}.filter {prefs.getInt("film.position.${it.second.id}",0)>0 && !prefs.getBoolean("film.done.${it.second.id}",false)}
         .sortedByDescending {prefs.getLong("film.opened.${it.second.id}",0)}.distinctBy {it.first.id}.take(5)}
+    if (!loading && !failed && stories.isEmpty()) {
+        ShortsComingSoon()
+        return
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical=18.dp),verticalArrangement=Arrangement.spacedBy(28.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal=22.dp),verticalAlignment=Alignment.CenterVertically) {
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {Text("Shorts",fontFamily=FontFamily.Serif,fontSize=27.sp,color=ReaderInk);Text("Watch the Bible, story by story.",color=ReaderMuted,fontSize=13.sp)}
@@ -94,7 +107,6 @@ internal fun AndroidShorts(prefs:SharedPreferences) {
         }
         if(loading&&stories.isEmpty()) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally),color=ReaderBrown)
         if(failed) Column(Modifier.padding(horizontal=22.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {Text("Connect to the internet to load Bible stories.",color=ReaderMuted);HomeButton("Try again",{attempt++})}
-        if(!loading&&!failed&&stories.isEmpty()) Text("New stories will appear here when published.",color=ReaderMuted,modifier=Modifier.padding(22.dp))
         if(stories.isNotEmpty()) {
             LazyRow(contentPadding=PaddingValues(horizontal=22.dp),horizontalArrangement=Arrangement.spacedBy(14.dp)) {
                 items(featured,key={it.id}) {s -> FilmCover(s.title,s.reference,s.coverURL,Modifier.width(240.dp).height(296.dp)) {play(s.episodes.first())}}
@@ -102,7 +114,7 @@ internal fun AndroidShorts(prefs:SharedPreferences) {
             FilmHeading("Continue watching")
             if(history.isEmpty()) Box(Modifier.padding(horizontal=22.dp)) {HomeCard {Text("Your unfinished stories will appear here.",color=ReaderMuted,fontSize=14.sp)}}
             else LazyRow(contentPadding=PaddingValues(horizontal=22.dp),horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-                items(history,key={it.first.id}) {(s,e) ->FilmCover(s.title,e.title,e.coverURL,Modifier.width(150.dp).height(200.dp)) {play(e,true)}}
+                items(history,key={it.first.id}) {(s,e) ->FilmCover(s.title,e.title,e.coverURL ?: s.coverURL,Modifier.width(150.dp).height(200.dp)) {play(e,true)}}
             }
             listOf("Old Testament" to false,"New Testament" to true).forEach {(title,nt) ->
                 val group=stories.filter {it.newTestament==nt}
@@ -114,12 +126,12 @@ internal fun AndroidShorts(prefs:SharedPreferences) {
             stories.forEach {s ->
                 Text(s.title,fontFamily=FontFamily.Serif,fontSize=20.sp,color=ReaderInk,modifier=Modifier.padding(horizontal=22.dp))
                 LazyRow(contentPadding=PaddingValues(horizontal=22.dp),horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-                    items(s.episodes,key={it.id}) {e ->FilmCover(e.title,"Episode ${s.episodes.indexOf(e)+1}",e.coverURL,Modifier.width(152.dp).height(197.dp)) {play(e)}}
+                    items(s.episodes,key={it.id}) {e ->FilmCover(e.title,"Episode ${s.episodes.indexOf(e)+1}",e.coverURL ?: s.coverURL,Modifier.width(152.dp).height(197.dp)) {play(e)}}
                 }
             }
         }
     }
-    if(selection!=null) ShortsPlayer(stories,selection!!,resume,prefs) {selection=null;historyRevision++}
+    selection?.let { ShortsPlayer(it, prefs) { selection = null; historyRevision++ } }
 }
 @Composable private fun FilmHeading(title:String) {Text(title,fontFamily=FontFamily.Serif,fontSize=23.sp,color=ReaderInk,modifier=Modifier.padding(horizontal=22.dp))}
 @Composable private fun FilmCover(title:String,subtitle:String,url:String?,modifier:Modifier,onClick:()->Unit) {
@@ -141,13 +153,21 @@ internal fun AndroidShorts(prefs:SharedPreferences) {
 }
 private data class FilmPage(val story:FilmStory,val episode:FilmEpisode?)
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable private fun ShortsPlayer(stories:List<FilmStory>,selected:String,resume:Boolean,prefs:SharedPreferences,onClose:()->Unit) {
-    val pages=remember(stories) {stories.flatMap {s->s.episodes.map {FilmPage(s,it)}+FilmPage(s,null)}}
-    var index by rememberSaveable {mutableIntStateOf(pages.indexOfFirst {it.episode?.id==selected}.coerceAtLeast(0))}
+@androidx.annotation.OptIn(UnstableApi::class)
+@Composable private fun ShortsPlayer(selection: FilmSelection, prefs: SharedPreferences, onClose: () -> Unit) {
+    val pages = remember(selection) {
+        selection.stories.flatMap { story -> story.episodes.map { FilmPage(story, it) } + FilmPage(story, null) }
+    }
+    val startIndex = remember(selection) { pages.indexOfFirst { it.episode === selection.episode } }
+    var index by remember(selection) { mutableIntStateOf(startIndex) }
     val page=pages[index];val episode=page.episode
     val context=LocalContext.current
     val activity=context as? Activity
-    var video by remember {mutableStateOf<VideoView?>(null)}
+    val player = remember(context) {
+        ExoPlayer.Builder(context).build().apply {
+            setAudioAttributes(AudioAttributes.DEFAULT, true)
+        }
+    }
     var playing by remember {mutableStateOf(true)}
     var controls by remember {mutableStateOf(true)}
     var controlsGeneration by remember {mutableIntStateOf(0)}
@@ -161,8 +181,30 @@ private data class FilmPage(val story:FilmStory,val episode:FilmEpisode?)
     var saving by remember {mutableStateOf(false)}
     var ratingError by remember {mutableStateOf(false)}
     val scope=rememberCoroutineScope()
-    fun persist() {episode?.let {prefs.edit().putInt("film.position.${it.id}",video?.currentPosition ?: position).putLong("film.opened.${it.id}",System.currentTimeMillis()).apply()}}
-    fun move(target:Int) {if(target in pages.indices&&!saving) {persist();video?.stopPlayback();index=target;playing=true;controls=true;controlsGeneration++;error=false;loading=true;position=0;durationMillis=1;ratingError=false}}
+    val initialPosition = remember(selection) {
+        if (selection.resume) prefs.getInt("film.position.${selection.episode.id}", 0).toLong() else 0L
+    }
+    var hasOpenedEpisode by remember { mutableStateOf(false) }
+    fun persist() {
+        if (episode != null && player.currentMediaItem?.mediaId == episode.id && player.currentPosition > 0) {
+            prefs.edit().putInt("film.position.${episode.id}", player.currentPosition.toInt())
+                .putLong("film.opened.${episode.id}", System.currentTimeMillis()).apply()
+        }
+    }
+    fun move(target: Int) {
+        if (target !in pages.indices || saving) return
+        persist()
+        player.pause()
+        index = target
+        playing = true
+        controls = true
+        controlsGeneration++
+        error = false
+        loading = true
+        position = 0
+        durationMillis = 1
+        ratingError = false
+    }
     fun rate(stars:Int) {
         if(saving)return
         rating=stars;saving=true;ratingError=false
@@ -171,11 +213,64 @@ private data class FilmPage(val story:FilmStory,val episode:FilmEpisode?)
             catch(c:CancellationException) {throw c} catch(_:Exception) {ratingError=true} finally {saving=false}}
     }
     val persistLatest by rememberUpdatedState({persist()})
-    DisposableEffect(Unit) {val previous=activity?.requestedOrientation;activity?.requestedOrientation=ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-        onDispose {persistLatest();video?.stopPlayback();if(previous!=null)activity.requestedOrientation=previous}}
-    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {persist();video?.pause();playing=false;controls=true}
-    LaunchedEffect(index,playing,controlsGeneration) {if(playing) {delay(3000);controls=false}}
-    LaunchedEffect(index) {while(true) {delay(500);video?.let {v->if(v.isPlaying) {position=v.currentPosition;durationMillis=v.duration.coerceAtLeast(1);persist()}}}}
+    DisposableEffect(player, activity) {
+        val previous = activity?.requestedOrientation
+        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        onDispose {
+            persistLatest()
+            player.release()
+            if (previous != null) activity.requestedOrientation = previous
+        }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        persist()
+        player.pause()
+        playing = false
+        controls = true
+    }
+    val onEpisodeEnded by rememberUpdatedState {
+        episode?.let { prefs.edit().putBoolean("film.done.${it.id}", true).apply() }
+        move(index + 1)
+    }
+    DisposableEffect(player, index) {
+        val listener = object : Player.Listener {
+            override fun onPlaybackStateChanged(state: Int) {
+                loading = state == Player.STATE_BUFFERING
+                if (state == Player.STATE_READY) durationMillis = player.duration.toInt().coerceAtLeast(1)
+                if (state == Player.STATE_ENDED && episode != null) onEpisodeEnded()
+            }
+
+            override fun onPlayerError(failure: PlaybackException) {
+                error = true
+                loading = false
+                playing = false
+                controls = true
+            }
+        }
+        player.addListener(listener)
+        if (episode == null) {
+            player.clearMediaItems()
+        } else {
+            val item = MediaItem.Builder().setUri(episode.videoURL).setMediaId(episode.id).build()
+            player.setMediaItem(item, if (hasOpenedEpisode) 0L else initialPosition)
+            hasOpenedEpisode = true
+            player.playWhenReady = playing
+            player.prepare()
+        }
+        onDispose { player.removeListener(listener) }
+    }
+    LaunchedEffect(index, playing, loading, controlsGeneration) {
+        if (playing && !loading) {
+            delay(3_000)
+            controls = false
+        }
+    }
+    LaunchedEffect(index) {
+        while (episode != null) {
+            delay(500)
+            if (player.currentMediaItem?.mediaId == episode.id) position = player.currentPosition.toInt()
+        }
+    }
     Dialog(onDismissRequest=onClose,properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)) {
         var drag by remember {mutableFloatStateOf(0f)}
         Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(index) {
@@ -184,14 +279,16 @@ private data class FilmPage(val story:FilmStory,val episode:FilmEpisode?)
             AnimatedContent(index,transitionSpec={slideInHorizontally {if(targetState>initialState)it else -it} togetherWith slideOutHorizontally {if(targetState>initialState)-it else it}},label="Next episode") {activeIndex ->
                 val activePage=pages[activeIndex]
                 if(activePage.episode!=null) key(activeIndex) {
-                    AndroidView(factory={ctx->VideoView(ctx).apply {
-                        layoutParams=ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT)
-                        setVideoURI(Uri.parse(activePage.episode.videoURL));video=this
-                        setOnPreparedListener {media ->if(activeIndex==index) {loading=false;durationMillis=this.duration.coerceAtLeast(1)
-                            media.setVolume(1f,1f);if(resume&&activePage.episode.id==selected)seekTo(prefs.getInt("film.position.${activePage.episode.id}",0));start()}}
-                        setOnCompletionListener {if(activeIndex==index) {prefs.edit().putBoolean("film.done.${activePage.episode.id}",true).apply();move(index+1)}}
-                        setOnErrorListener {_,_,_->if(activeIndex==index) {error=true;loading=false;playing=false;controls=true};true}
-                    }},modifier=Modifier.fillMaxSize())
+                    AndroidView(
+                        factory = {
+                            LayoutInflater.from(it).inflate(R.layout.shorts_video_player, null) as PlayerView
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                        update = { view ->
+                            view.player = player.takeIf { activeIndex == index }
+                        },
+                        onRelease = { it.player = null }
+                    )
                 } else Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF132D3D),Color(0xFF356E87)))).padding(24.dp),
                     horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(16.dp,Alignment.CenterVertically)) {
                     Text("YOU FINISHED",color=Color.White.copy(alpha=0.6f),fontSize=10.sp,letterSpacing=2.sp)
@@ -201,16 +298,16 @@ private data class FilmPage(val story:FilmStory,val episode:FilmEpisode?)
                     if(saving) Text("Saving…",color=Color.White,fontSize=12.sp)
                     else if(ratingError) TextButton(onClick={rate(rating)}) {Text("Couldn’t save · Retry",color=Color.White)}
                     else if(rating>0) Text("Thank you for your rating",color=Color.White,fontSize=12.sp)
-                    if(index<pages.lastIndex) TextButton(onClick={move(index+1)},enabled=!saving&&!ratingError) {Text("Continue to ${pages[index+1].story.title} →",color=Color.White)}
+                    if(activeIndex<pages.lastIndex) TextButton(onClick={move(activeIndex+1)},enabled=activeIndex==index&&!saving) {Text("Continue to ${pages[activeIndex+1].story.title} →",color=Color.White)}
                     else TextButton(onClick=onClose) {Text("Back to Shorts",color=Color.White)}
                 }
             }
             if(episode!=null) {
-                Box(Modifier.fillMaxSize().clickable {playing=!playing;if(playing)video?.start() else video?.pause();controls=true;controlsGeneration++})
+                Box(Modifier.fillMaxSize().clickable(enabled = !error) {playing=!playing;player.playWhenReady=playing;controls=true;controlsGeneration++})
                 if(loading&&!error) CircularProgressIndicator(Modifier.align(Alignment.Center),color=Color.White,strokeWidth=2.dp)
                 if(error) Column(Modifier.align(Alignment.Center).padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                     Text("This episode couldn’t play. Check your connection.",color=Color.White)
-                    TextButton(onClick={video?.setVideoURI(Uri.parse(episode.videoURL));video?.start();playing=true;loading=true;error=false}) {Text("Try again",color=Color.White)}
+                    TextButton(onClick={playing=true;loading=true;error=false;player.playWhenReady=true;player.prepare()}) {Text("Try again",color=Color.White)}
                 }
                 if(controls||!playing) {
                     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(170.dp).background(Brush.verticalGradient(listOf(Color.Transparent,Color.Black.copy(alpha=0.8f)))))
@@ -223,7 +320,7 @@ private data class FilmPage(val story:FilmStory,val episode:FilmEpisode?)
                         TextButton(onClick={liked=!liked;prefs.edit().putBoolean("film.like.${episode.id}",liked).apply()}) {Text(if(liked)"♥" else "♡",fontSize=26.sp,color=if(liked)Color(0xFFE75665) else Color.White)}
                         TextButton(onClick={favourite=!favourite;prefs.edit().putBoolean("film.favourite.${page.story.id}",favourite).apply()}) {Text(if(favourite)"★" else "☆",fontSize=26.sp,color=Color.White)}
                     }
-                    Slider(value=position.toFloat().coerceIn(0f,durationMillis.toFloat()),onValueChange={position=it.toInt();video?.seekTo(position);controlsGeneration++},
+                    Slider(value=position.toFloat().coerceIn(0f,durationMillis.toFloat()),onValueChange={position=it.toInt();player.seekTo(position.toLong());controlsGeneration++},
                         valueRange=0f..durationMillis.toFloat(),modifier=Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(horizontal=35.dp).height(24.dp),
                         thumb={},track={state->LinearProgressIndicator(progress={state.value/state.valueRange.endInclusive},modifier=Modifier.fillMaxWidth().height(2.dp),color=Color.White,trackColor=Color.White.copy(alpha=0.3f),drawStopIndicator={})})
                     if(!playing&&!error) Text("Ⅱ",color=Color.White,fontSize=36.sp,modifier=Modifier.align(Alignment.Center))

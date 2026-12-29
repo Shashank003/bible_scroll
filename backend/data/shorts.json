@@ -1,32 +1,3 @@
 {
-  "stories": [
-    {
-      "id": "adam-and-eve",
-      "title": "Adam & Eve",
-      "reference": "Genesis 2–3",
-      "symbol": "leaf",
-      "isNewTestament": false,
-      "episodes": [
-        {
-          "id": "adam-and-eve-1",
-          "title": "The Garden of Eden",
-          "videoURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/5e80627747569fd5b4b62b974d14b7a6/manifest/video.m3u8",
-          "coverURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/5e80627747569fd5b4b62b974d14b7a6/thumbnails/thumbnail.jpg?time=5s&width=640&height=360&fit=crop"
-        },
-        {
-          "id": "adam-and-eve-2",
-          "title": "The Serpent’s Temptation",
-          "videoURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/63e23a1d8057311a78b5c1a26e63a9dd/manifest/video.m3u8",
-          "coverURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/63e23a1d8057311a78b5c1a26e63a9dd/thumbnails/thumbnail.jpg?time=5s&width=640&height=360&fit=crop"
-        },
-        {
-          "id": "adam-and-eve-3",
-          "title": "The Fall of Mankind",
-          "videoURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/efe39bb8ed0261f3da569388bac1cc10/manifest/video.m3u8",
-          "coverURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/efe39bb8ed0261f3da569388bac1cc10/thumbnails/thumbnail.jpg?time=5s&width=640&height=360&fit=crop"
-        }
-      ],
-      "coverURL": "https://customer-7oegsjugbczh8jhd.cloudflarestream.com/5e80627747569fd5b4b62b974d14b7a6/thumbnails/thumbnail.jpg?time=5s&width=600&height=840&fit=crop"
-    }
-  ]
+  "stories": []
 }

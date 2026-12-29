@@ -122,13 +122,7 @@ import Combine
     }
 }
 
-enum ShortsPlayerLayout {
-    case immersive, widescreen
-}
-
 struct ShortsFeedPlayer: View {
-    let layout: ShortsPlayerLayout
-    let stories: [ShortStory]
     let selection: ShortsFeedSelection
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var phase
@@ -136,7 +130,7 @@ struct ShortsFeedPlayer: View {
     @StateObject private var playback = ShortsFeedPlayback()
     @State private var index: Int
     @State private var drag: CGFloat = 0
-    @State private var viewportWidth: CGFloat = 0
+    @State private var viewportHeight: CGFloat = 0
     @State private var swipeHintVisible = false
     @State private var swipeHintTask: Task<Void, Never>?
     @State private var isSeeking = false
@@ -153,10 +147,9 @@ struct ShortsFeedPlayer: View {
     @State private var transitionTask: Task<Void, Never>?
     private let pages: [ShortsFeedPage]
 
-    init(stories: [ShortStory], selection: ShortsFeedSelection, layout: ShortsPlayerLayout = .widescreen) {
-        self.layout = layout
-        self.stories = stories; self.selection = selection
-        let pages = ShortsFeedPage.make(stories: stories)
+    init(selection: ShortsFeedSelection) {
+        self.selection = selection
+        let pages = ShortsFeedPage.make(stories: selection.stories)
         self.pages = pages
         _index = State(initialValue: pages.firstIndex { $0.story.id == selection.storyID && $0.episode?.id == selection.episodeID } ?? 0)
     }
@@ -174,30 +167,30 @@ struct ShortsFeedPlayer: View {
                 if let page {
                     ZStack {
                         if index + 1 < pages.count {
-                            preview(pages[index + 1]).offset(x: area.size.width + drag)
+                            preview(pages[index + 1]).offset(y: area.size.height + drag)
                         }
-                        if index > 0 { preview(pages[index - 1]).offset(x: -area.size.width + drag) }
+                        if index > 0 { preview(pages[index - 1]).offset(y: -area.size.height + drag) }
                         Group {
                             if page.episode != nil {
-                                if layout == .widescreen && area.size.width < area.size.height { widescreenFilm(page, area: area) }
-                                else { film(page, area: area) }
+                                film(page, area: area)
+                            } else {
+                                ratingScreen(page, area: area)
                             }
-                            else { ratingScreen(page, area: area) }
                         }
-                        .offset(x: drag)
+                        .offset(y: drag)
                         .simultaneousGesture(DragGesture(minimumDistance: 28)
                             .onChanged { value in
                                 guard !transitioning, !saving, !isSeeking,
-                                      abs(value.translation.width) > abs(value.translation.height) * 1.3 else { return }
-                                let canMove = value.translation.width < 0 ? index + 1 < pages.count : index > 0
-                                drag = value.translation.width * (canMove ? 1 : 0.12)
+                                      abs(value.translation.height) > abs(value.translation.width) * 1.3 else { return }
+                                let canMove = value.translation.height < 0 ? index + 1 < pages.count : index > 0
+                                drag = value.translation.height * (canMove ? 1 : 0.12)
                             }
                             .onEnded { value in
                                 guard !transitioning, !saving, !isSeeking else { return }
-                                guard abs(value.translation.width) > abs(value.translation.height) * 1.3 else { resetDrag(); return }
-                                let amount = value.predictedEndTranslation.width
-                                if amount < -90 { move(1, width: area.size.width) }
-                                else if amount > 90 { move(-1, width: area.size.width) }
+                                guard abs(value.translation.height) > abs(value.translation.width) * 1.3 else { resetDrag(); return }
+                                let amount = value.predictedEndTranslation.height
+                                if amount < -90 { move(1, height: area.size.height) }
+                                else if amount > 90 { move(-1, height: area.size.height) }
                                 else { resetDrag() }
                             })
                     }
@@ -205,10 +198,10 @@ struct ShortsFeedPlayer: View {
                 }
 
             }
-            .accessibilityAction(named: "Next episode") { move(1, width: area.size.width) }
-            .accessibilityAction(named: "Previous episode") { move(-1, width: area.size.width) }
-            .onChange(of: area.size.width, initial: true) { _, width in
-                viewportWidth = width
+            .accessibilityAction(named: "Next episode") { move(1, height: area.size.height) }
+            .accessibilityAction(named: "Previous episode") { move(-1, height: area.size.height) }
+            .onChange(of: area.size.height, initial: true) { _, height in
+                viewportHeight = height
             }
         }
         .ignoresSafeArea()
@@ -237,12 +230,11 @@ struct ShortsFeedPlayer: View {
         }
         .foregroundStyle(.white).preferredColorScheme(.dark)
         .task {
-            if layout == .widescreen { AppOrientationDelegate.set(.landscape) }
             playback.onEnd = {
                 // Episode pages are followed by the next episode, or by the
                 // series rating page when the final episode finishes.
                 guard page?.episode != nil, phase == .active else { return }
-                move(1, width: viewportWidth)
+                move(1, height: viewportHeight)
             }
             playPage(resume: selection.resume)
         }
@@ -251,103 +243,14 @@ struct ShortsFeedPlayer: View {
         }
         .onChange(of: phase) { _, phase in if phase != .active { playback.pause() } }
         .onDisappear {
-            AppOrientationDelegate.set(.portrait)
             swipeHintTask?.cancel(); controlsTask?.cancel(); transitionTask?.cancel(); ratingTask?.cancel(); playback.onEnd = nil; playback.pause()
         }
     }
 
-    // The immersive layout below remains available by passing layout: .immersive.
-    private func widescreenFilm(_ page: ShortsFeedPage, area: GeometryProxy) -> some View {
-        let landscape = area.size.width > area.size.height
-        let filmWidth = landscape ? min(area.size.width * 0.65, area.size.height * 1.25) : area.size.width
-        return ZStack {
-            Color(red: 0.045, green: 0.043, blue: 0.04)
-            LinearGradient(colors: [Color.brown.opacity(0.13), .clear, .black.opacity(0.35)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                .allowsHitTesting(false)
-            VStack(spacing: 0) {
-                Spacer(minLength: landscape ? 55 : 100)
-                ZStack {
-                    Color.black
-                    preview(page)
-                    FeedVideoSurface(player: playback.player)
-                        .opacity(playback.waiting ? 0 : 1)
-                        .contentShape(Rectangle())
-                        .onTapGesture { revealControls() }
-                    if playback.waiting { ProgressView().tint(.white).allowsHitTesting(false) }
-                    if playback.failed {
-                        Button { playPage(resume: true) } label: {
-                            Label("Try again", systemImage: "arrow.clockwise")
-                                .padding(16).background(.black.opacity(0.7), in: Capsule())
-                        }
-                    } else if !playback.waiting {
-                        Button { playback.toggle(); revealControls() } label: {
-                            Image(systemName: playback.playing ? "pause.fill" : "play.fill")
-                                .font(.system(size: 25, weight: .light))
-                                .frame(width: 64, height: 64)
-                                .background(.black.opacity(0.35), in: Circle())
-                        }
-                        .accessibilityLabel(playback.playing ? "Pause" : "Play")
-                        .opacity(controlsVisible ? 1 : 0)
-                        .allowsHitTesting(controlsVisible)
-                    }
-                }
-                .frame(width: filmWidth, height: filmWidth * 9 / 16)
-                .clipped()
-
-                VStack(alignment: .leading, spacing: 13) {
-                    progressTrack
-
-                    HStack(alignment: .top, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(page.story.title).font(.system(size: 13, weight: .medium))
-                                .foregroundStyle(.white.opacity(0.55))
-                            Text(page.episode?.title ?? "")
-                                .font(.system(size: landscape ? 20 : 25, weight: .medium, design: .serif))
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text("Episode \(page.episodeNumber) of \(page.episodeCount)")
-                                .font(.system(size: 12)).foregroundStyle(.white.opacity(0.45))
-                        }.frame(maxWidth: .infinity, alignment: .leading)
-                        Button {
-                            guard let id = page.episode?.id else { return }
-                            if !likedEpisodes.insert(id).inserted { likedEpisodes.remove(id) }
-                            UserDefaults.standard.set(Array(likedEpisodes), forKey: "shorts.likedEpisodes")
-                        } label: {
-                            Image(systemName: likedEpisodes.contains(page.episode?.id ?? "") ? "heart.fill" : "heart")
-                                .font(.system(size: 23, weight: .light)).frame(width: 44, height: 44)
-                                .foregroundStyle(likedEpisodes.contains(page.episode?.id ?? "") ? .pink : .white.opacity(0.75))
-                        }.accessibilityLabel("Like episode")
-                        Button {
-                            if !favoriteStories.insert(page.story.id).inserted { favoriteStories.remove(page.story.id) }
-                            UserDefaults.standard.set(Array(favoriteStories), forKey: "shorts.favoriteStories")
-                        } label: {
-                            Image(systemName: favoriteStories.contains(page.story.id) ? "star.fill" : "star")
-                                .font(.system(size: 22, weight: .light)).frame(width: 44, height: 44)
-                                .foregroundStyle(.white.opacity(0.75))
-                        }.accessibilityLabel("Favorite series")
-                    }
-                }
-                .padding(.horizontal, 24)
-                .frame(width: filmWidth)
-                Spacer(minLength: 18)
-                if !landscape {
-                    VStack(spacing: 9) {
-                        Image(systemName: "arrow.left").font(.system(size: 12, weight: .medium))
-                        Text("Swipe left for the next episode").font(.system(size: 11))
-                    }
-                    .foregroundStyle(.white.opacity(0.35))
-                    .opacity(swipeHintVisible ? 1 : 0)
-                    .padding(.bottom, max(area.safeAreaInsets.bottom, 28) + 16)
-                    .allowsHitTesting(false)
-                }
-            }
-        }
-    }
-
     private func film(_ page: ShortsFeedPage, area: GeometryProxy) -> some View {
-        let landscape = area.size.width > area.size.height
-        return ZStack {
+        ZStack {
             preview(page)
-            FeedVideoSurface(player: playback.player, gravity: .resizeAspectFill)
+            FeedVideoSurface(player: playback.player)
                 .frame(width: area.size.width, height: area.size.height)
                 .clipped()
                 .opacity(playback.waiting ? 0 : 1)
@@ -376,12 +279,12 @@ struct ShortsFeedPlayer: View {
                 .opacity(controlsVisible ? 1 : 0)
                 .allowsHitTesting(controlsVisible)
             }
-            VStack(spacing: landscape ? 8 : 24) {
+            VStack(spacing: 24) {
                 Spacer()
                 HStack(alignment: .bottom, spacing: 22) {
-                    VStack(alignment: .leading, spacing: landscape ? 6 : 14) {
-                        Text(page.story.title).font(.system(size: landscape ? 13 : 17)).foregroundStyle(.white.opacity(0.9))
-                        Text(page.episode?.title ?? "").font(.system(size: landscape ? 21 : 25, weight: .semibold))
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text(page.story.title).font(.system(size: 17)).foregroundStyle(.white.opacity(0.9))
+                        Text(page.episode?.title ?? "").font(.system(size: 25, weight: .semibold))
                         Text("Ep. \(page.episodeNumber) of \(page.episodeCount)")
                             .font(.system(size: 14)).foregroundStyle(.white.opacity(0.8)).padding(.top, 5)
                     }
@@ -411,23 +314,22 @@ struct ShortsFeedPlayer: View {
                 }
                 progressTrack
             }
-            .padding(.horizontal, landscape ? 64 : 28)
-            .padding(.bottom, max(area.safeAreaInsets.bottom, 0) + (landscape ? 24 : 14))
-            .frame(maxWidth: landscape ? min(area.size.width, 1000) : .infinity)
+            .padding(.horizontal, 28)
+            .padding(.bottom, max(area.safeAreaInsets.bottom, 0) + 26)
             .frame(maxWidth: .infinity)
             .opacity(controlsVisible ? 1 : 0)
             .allowsHitTesting(controlsVisible)
 
             if swipeHintVisible {
                 VStack(spacing: 7) {
-                    Image(systemName: "arrow.left").font(.system(size: 16, weight: .light))
-                    Text("Swipe left\nNext episode")
+                    Image(systemName: "arrow.up").font(.system(size: 16, weight: .light))
+                    Text("Swipe up\nNext episode")
                         .font(.system(size: 10)).multilineTextAlignment(.center)
                 }
                 .foregroundStyle(.white.opacity(0.65))
                 .padding(12).background(.black.opacity(0.18), in: RoundedRectangle(cornerRadius: 14))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-                .padding(.trailing, landscape ? 64 : 24)
+                .padding(.trailing, 24)
                 .allowsHitTesting(false)
             }
         }
@@ -484,10 +386,10 @@ struct ShortsFeedPlayer: View {
                 } else if savedRating { Text("Thank you for your feedback").font(.caption).foregroundStyle(.white.opacity(0.7)) }
                 Spacer()
                 if let nextSeries {
-                    Button { move(1, width: area.size.width) } label: {
+                    Button { move(1, height: area.size.height) } label: {
                         VStack(spacing: 9) {
-                            Image(systemName: "arrow.left")
-                            Text("Swipe left for more").font(.caption)
+                            Image(systemName: "arrow.up")
+                            Text("Swipe up for more").font(.caption)
                             Text("Up next: \(nextSeries)").font(.caption2).foregroundStyle(.white.opacity(0.6))
                         }.frame(maxWidth: .infinity, minHeight: 70)
                     }.disabled(saving || ratingError)
@@ -499,7 +401,7 @@ struct ShortsFeedPlayer: View {
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, 20)
-            .padding(.top, area.safeAreaInsets.top + (area.size.width > area.size.height ? 28 : 68))
+            .padding(.top, area.safeAreaInsets.top + 68)
             .padding(.bottom, area.safeAreaInsets.bottom + 52)
         }
     }
@@ -509,8 +411,9 @@ struct ShortsFeedPlayer: View {
             Color(red: 0.04, green: 0.11, blue: 0.16)
             if let url = page.episode?.coverURL ?? page.story.coverURL {
                 GeometryReader { area in
-                    AsyncImage(url: url) { image in image.resizable().scaledToFit() } placeholder: { Color.black }
+                    AsyncImage(url: url) { image in image.resizable().scaledToFill() } placeholder: { Color.black }
                         .frame(width: area.size.width, height: area.size.height)
+                        .clipped()
                 }
             }
         }.allowsHitTesting(false)
@@ -538,13 +441,13 @@ struct ShortsFeedPlayer: View {
     private func resetDrag() {
         withAnimation(.easeOut(duration: 0.18)) { drag = 0 }
     }
-    private func move(_ direction: Int, width: CGFloat) {
-        guard !transitioning, !saving, pages.indices.contains(index + direction) else { resetDrag(); return }
+    private func move(_ direction: Int, height: CGFloat) {
+        guard height > 0, !transitioning, !saving, pages.indices.contains(index + direction) else { resetDrag(); return }
         if direction > 0 && page?.episode == nil && ratingError { resetDrag(); return }
         swipeHintTask?.cancel(); swipeHintVisible = false
         transitioning = true
         playback.pause()
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { drag = -CGFloat(direction) * width }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { drag = -CGFloat(direction) * height }
         transitionTask = Task { @MainActor in
             do { if !reduceMotion { try await Task.sleep(for: .milliseconds(250)) } }
             catch { return }
@@ -602,43 +505,22 @@ struct ShortsFeedPlayer: View {
 
 private struct FeedVideoSurface: UIViewRepresentable {
     let player: AVPlayer
-    var gravity: AVLayerVideoGravity = .resizeAspect
     final class Surface: UIView {
         override class var layerClass: AnyClass { AVPlayerLayer.self }
     }
     func makeUIView(context: Context) -> Surface {
         let view = Surface()
         view.clipsToBounds = true
-        (view.layer as? AVPlayerLayer)?.videoGravity = gravity
+        (view.layer as? AVPlayerLayer)?.videoGravity = .resizeAspectFill
         (view.layer as? AVPlayerLayer)?.player = player
         return view
     }
     func updateUIView(_ view: Surface, context: Context) {
         if let layer = view.layer as? AVPlayerLayer {
-            layer.videoGravity = gravity
             if layer.player !== player { layer.player = player }
         }
     }
     static func dismantleUIView(_ view: Surface, coordinator: ()) {
         (view.layer as? AVPlayerLayer)?.player = nil
-    }
-}
-
-// Permit landscape only while the Shorts player is presented.
-@MainActor final class AppOrientationDelegate: NSObject, UIApplicationDelegate {
-    static var orientations: UIInterfaceOrientationMask = .portrait
-
-    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
-        Self.orientations
-    }
-
-    static func set(_ mask: UIInterfaceOrientationMask) {
-        orientations = mask
-        guard let scene = UIApplication.shared.connectedScenes
-            .compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }) else { return }
-        var controller = scene.windows.first(where: \.isKeyWindow)?.rootViewController
-        while let presented = controller?.presentedViewController { controller = presented }
-        controller?.setNeedsUpdateOfSupportedInterfaceOrientations()
-        scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask))
     }
 }
